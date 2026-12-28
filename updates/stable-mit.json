@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "edition": "mit",
+  "channel": "stable",
+  "version": "0.5.8",
+  "published_at": "2026-12-28T07:33:08Z",
+  "min_upgrade_from": "0.5.0",
+  "release_notes_url": "https://github.com/plyfs/plyfs/releases/tag/v0.5.8",
+  "requires_driver_upgrade": false,
+  "assets": {
+    "windows-x64": {
+      "filename": "plyfs-setup-0.5.8-x64.exe",
+      "url": "https://github.com/plyfs/plyfs/releases/download/v0.5.8/plyfs-setup-0.5.8-x64.exe",
+      "sha256": "95eab9712936688317eac367ad5f274f74cbc8a27660f8f769b3776d30e9427c",
+      "size": 9299596
+    }
+  }
+}
