@@ -67,7 +67,7 @@ jobs:
                   continue
               s = p.read_text(encoding="utf-8")
               if fname == "install.sh":
-                  s = re.sub(r'VERSION="\$\{PLYFS_VERSION:-[0-9]+\.[0-9]+\.[0-9]+[^"]*\}"', f'VERSION="${{PLYFS_VERSION:-{ver}}}"', s)
+                  s = re.sub(r'VERSION="\$\{PLYFS_VERSION:-[0-9]+\.[0-9]+\.[0-9]+[^"]*\}"', f'VERSION="{'$'}{'{'}PLYFS_VERSION:-{ver}{'}'}"', s)
                   s = re.sub(r'PLYFS_VERSION=[0-9]+\.[0-9]+\.[0-9]+', f'PLYFS_VERSION={ver}', s)
                   s = re.sub(r'--version [0-9]+\.[0-9]+\.[0-9]+', f'--version {ver}', s)
                   s = re.sub(r'\(default: [0-9]+\.[0-9]+\.[0-9]+\)', f'(default: {ver})', s)
