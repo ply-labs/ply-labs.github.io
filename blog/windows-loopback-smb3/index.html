@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Replacing WinFsp with a Loopback SMB3 Server on Windows — PlyFS Engineering</title>
+  <meta name="description" content="How we built a zero-driver, zero-dependency C++17 loopback SMB3 filesystem frontend on Windows that reaches 13,415 4K random IOPS (2.91x WinFsp) and 1,465 MB/s via a direct SHM portal.">
+  <link rel="canonical" href="https://plyfs.github.io/blog/windows-loopback-smb3/">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://plyfs.github.io/blog/windows-loopback-smb3/">
+  <meta property="og:title" content="Replacing WinFsp with a Loopback SMB3 Server on Windows (13.4k 4K IOPS, Zero Drivers)">
+  <meta property="og:description" content="Engineering notes on pushing a pure user-space loopback SMB 2.1/3.0/3.1.1 server from 1,664 IOPS to 13,415 IOPS on unprivileged Windows 10 without third-party kernel drivers.">
+  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2630;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #3fb950;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    article.post {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 40px 0 64px;
+    }
+    .post-meta {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    article.post h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+      line-height: 1.25;
+      margin: 0 0 22px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    article.post h2 {
+      font-size: 1.32rem;
+      margin: 36px 0 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      color: var(--text);
+    }
+    article.post p {
+      margin: 0 0 16px;
+      font-size: 1.01rem;
+    }
+    article.post ul, article.post ol {
+      margin: 0 0 18px;
+      padding-left: 22px;
+    }
+    article.post li {
+      margin-bottom: 8px;
+      font-size: 0.99rem;
+    }
+    article.post code {
+      background: var(--surface-2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.88em;
+    }
+    article.post pre {
+      background: #0b0f14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      margin: 0 0 20px;
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+    article.post pre code {
+      background: none;
+      padding: 0;
+      font-size: inherit;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 24px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.91rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .num { font-weight: 600; color: var(--green); }
+    .source-box {
+      margin-top: 32px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+    .source-box strong { color: var(--text); }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 38px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .footer-row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    [data-zh] { display: none; }
+    body.zh [data-en] { display: none; }
+    body.zh [data-zh] { display: revert; }
+    body.zh span[data-zh], body.zh a[data-zh], body.zh code[data-zh] { display: inline; }
+  </style>
+  <link rel="stylesheet" href="../../assets/site.css">
+</head>
+<body>
+  <header>
+    <div class="wrap site-nav">
+      <div class="brand">
+        <a class="brand-link" href="../../">
+          <img class="brand-icon" src="../../favicon.svg" alt="PlyFS logo" width="22" height="22">
+          <span>PlyFS</span>
+        </a>
+        <span class="nav-ver">Engineering</span>
+      </div>
+      <nav class="nav-links">
+        <a href="../../"><span data-en>Home</span><span data-zh>首页</span></a>
+        <a href="../../archive-mount/"><span data-en>Archives</span><span data-zh>压缩包</span></a>
+        <a href="../../agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
+        <a href="../../windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
+        <span class="nav-actions">
+          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <button class="lang-btn" id="langBtn" type="button">中文</button>
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <article class="post">
+      <div class="post-meta">
+        <span data-en>2026-12-28 &middot; Systems &amp; Filesystems</span>
+        <span data-zh>2026-12-28 &middot; 系统与文件系统工程笔记</span>
+      </div>
+
+      <h1>
+        <span data-en>Replacing WinFsp with a loopback SMB3 server on Windows (13.4k 4K IOPS, zero drivers)</span>
+        <span data-zh>不用装 WinFsp，也不用管理员权限：用纯用户态 Loopback SMB3 写 Windows 文件系统前端，4K 随机读反超 WinFsp 2.9 倍</span>
+      </h1>
+
+      <div data-en>
+        <p>I got tired of asking Windows users to install a kernel driver just to mount a virtual filesystem.</p>
+
+        <p>If you build user-space filesystem tooling on Windows, you normally pick from three annoying options:</p>
+        <ol>
+          <li><strong>WinFsp</strong>: solid and fast, but ships a GPLv3 kernel driver (<code>winfsp-x64.sys</code>) and needs an admin installer.</li>
+          <li><strong>Dokany</strong>: same kernel driver and admin friction, slower in our tests.</li>
+          <li><strong>ProjFS (<code>PrjFlt</code>)</strong>: built into Windows, but requires enabling an optional feature as admin and hydrates full files to disk on read, which defeats the point of a zero-hydration mount.</li>
+        </ol>
+
+        <p>Every Windows machine already ships a mature, signed kernel filesystem client: <code>mrxsmb20.sys</code>. So I wrote a minimal loopback SMB 2.1/3.0/3.1.1 server in C++17 with zero external dependencies (just <code>-lws2_32</code> on Windows and <code>-lpthread</code> on Linux) to see how far it could be pushed as a local filesystem frontend.</p>
+
+        <h2>The naive baseline was terrible</h2>
+        <p>A straightforward synchronous SMB2 server with 64 KiB read/write limits and no client caching gave us this on Windows 10 (unprivileged sandbox):</p>
+        <ul>
+          <li>64 MiB sequential read: <strong>453.1 MB/s</strong></li>
+          <li>4 KiB random read: <strong>1,664 IOPS</strong> (vs WinFsp <code>memfs-x64</code> at 4,606 IOPS)</li>
+          <li>Metadata (<code>CREATE + CLOSE</code>): <strong>1,009.5 us/op</strong></li>
+        </ul>
+        <p>Usable for browsing a folder, way too slow for builds or git operations.</p>
+
+        <h2>Five things that actually moved the needle</h2>
+        <ol>
+          <li><strong>Related compounding (<code>SMB2_FLAGS_RELATED_OPERATIONS</code>)</strong>: Chaining <code>CREATE -&gt; QUERY_INFO -&gt; READ -&gt; CLOSE</code> into a single TCP round-trip with the <code>0xFFFFFFFFFFFFFFFF</code> sentinel <code>FileId</code>. On Linux loopback this cut metadata latency from <code>61.8 us/op</code> down to <code>23.0 us/op</code>.</li>
+          <li><strong>4 MiB Large MTU + wide credit window (&gt;= 512) + <code>SIO_LOOPBACK_FAST_PATH</code></strong>: Removing the 64 KiB chop and turning on <code>TCP_NODELAY</code>, 4 MiB socket buffers, and Windows <code>SIO_LOOPBACK_FAST_PATH</code> (<code>0x98000010</code>).</li>
+          <li><strong>Lease V2 (<code>RWH</code> for files, <code>RH</code> for dirs)</strong>: Letting <code>mrxsmb20.sys</code> and <code>cifs.ko</code> cache hot files and directory listings in volatile OS page cache while keeping disk hydration at 0 bytes.</li>
+          <li><strong>4-channel multichannel + kernel zero-copy wire reads</strong>: Switching the read-only backing store to lock-free <code>std::shared_ptr&lt;OpenFd&gt;</code> <code>pread()</code> for concurrent channels, and using <code>sendfile()</code> on Linux / dynamically loaded <code>WSAIoctl(WSAID_TRANSMITFILE)</code> on Windows for tail-of-chain reads &gt;= 64 KiB (keeping 4 KiB reads on a single-<code>send</code> fast path).</li>
+          <li><strong>Opt-in direct SHM portal (<code>PLYDIR01</code>) + lock-free ring (<code>PLYRNG01</code>)</strong>: For co-located tools that know how to talk to the server via vendor <code>SMB2 IOCTL</code>, we map unmodified read-only files directly via <code>CreateFileMappingW</code> / <code>mmap</code> (0 extra RAM, 0 copy) and expose a 64-byte cacheline-aligned SPSC ring for <code>STAT</code> and CoW rollback.</li>
+        </ol>
+
+        <h2>Measured numbers</h2>
+        <p><strong>Windows 10 (<code>x86_64</code>, unprivileged sandbox, <code>-lws2_32</code> only):</strong></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Naive SMB3</th>
+                <th>WinFsp (<code>memfs-x64</code>)</th>
+                <th>SMB3 Turbo (Phase 8)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>64 MiB Seq Read (1-Ch Wire)</td>
+                <td>453.1 MB/s</td>
+                <td>1,376.7 MB/s</td>
+                <td class="num">734.0 MB/s (<code>TransmitFile</code>)</td>
+              </tr>
+              <tr>
+                <td>4 KiB Rand Read (4-Ch Wire)</td>
+                <td>1,664 IOPS</td>
+                <td>4,606 IOPS</td>
+                <td class="num">13,415 IOPS (2.91x WinFsp)</td>
+              </tr>
+              <tr>
+                <td>64 MiB Seq Read (<code>PLYDIR01</code> Portal)</td>
+                <td>453.1 MB/s</td>
+                <td>1,376.7 MB/s</td>
+                <td class="num">1,465.4 MB/s (1.05 ms setup)</td>
+              </tr>
+              <tr>
+                <td>SHM Ring <code>PING</code> / <code>STAT</code></td>
+                <td>1,009.5 us</td>
+                <td>1,971.2 us</td>
+                <td class="num">0.40 us / 672.1 us</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>Linux (<code>x86_64</code>, Kernel 6.12.105+, ASan+UBSan clean):</strong></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metric</th>
+                <th>Naive SMB3</th>
+                <th>SMB3 Turbo (Phase 8)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>64 MiB Seq Read (4-Ch Wire, <code>sendfile</code>)</td>
+                <td>561.9 MB/s</td>
+                <td class="num">3,126.2 MB/s (5.56x)</td>
+              </tr>
+              <tr>
+                <td>4 KiB Rand Read (4-Ch Wire)</td>
+                <td>19,432 IOPS</td>
+                <td class="num">141,701 IOPS (7.29x)</td>
+              </tr>
+              <tr>
+                <td>Metadata (1-RTT Compound)</td>
+                <td>61.8 us/op</td>
+                <td class="num">23.0 us/op (2.69x)</td>
+              </tr>
+              <tr>
+                <td>64 MiB Direct Portal (<code>PLYDIR01</code>)</td>
+                <td>561.9 MB/s</td>
+                <td class="num">5,948.5 MB/s (0.07 ms setup)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>The ugly part: Windows 10 port 445</h2>
+        <p>On Windows 11 24H2+ (build &gt;= 26100), Microsoft finally added <code>/TCPPORT</code> support to <code>net use</code>, so mounting a drive letter works completely unprivileged with zero port 445 conflict:</p>
+        <pre><code class="language-powershell">net use Z: \\127.0.0.1\plyfs /TCPPORT:&lt;port&gt; /persistent:no</code></pre>
+        <p>On Windows 10 (build &lt; 26100), <code>mrxsmb20.sys</code> still hardcodes TCP port 445, and <code>mklink /D</code> requires either Developer Mode or elevation. To avoid telling users to run random <code>netsh</code> commands manually, we added a small named-pipe mount helper (<code>PLYMNT01</code>) that sets up <code>127.0.0.2:445 -&gt; 127.0.0.1:&lt;port&gt;</code> on mount and tears it down cleanly on unmount. Not as clean as Win11 24H2, but still zero custom kernel drivers.</p>
+
+        <h2>Known limits</h2>
+        <ul>
+          <li>Standard wire sequential read on Win10 (<code>734 MB/s</code>) is still slower than WinFsp (<code>1,376 MB/s</code>) unless the caller opts into the direct portal (<code>1,465 MB/s</code>).</li>
+          <li>Anything expecting a real local <code>DRIVE_FIXED</code> volume with kernel anti-cheat hooks will not like an SMB redirector mount.</li>
+          <li>macOS works out of the box without admin via <code>mount_smbfs //guest@127.0.0.1:&lt;port&gt;/&lt;share&gt; &lt;dir&gt;</code>, though on macOS 15.4+ FSKit is the better native path.</li>
+        </ul>
+
+        <div class="source-box">
+          <strong>Source &amp; Benchmarks (MIT):</strong> Implementation and reproducible benchmark suite live in <a href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener">github.com/plyfs/plyfs</a> (<code>src/frontends/smb3/</code> and <code>docs/SMB3_LOOPBACK_PERF_AND_ROADMAP.md</code>).
+        </div>
+      </div>
+
+      <div data-zh>
+        <p>在 Windows 上写用户态文件系统工具一直很别扭，摆在面前的就三条路：</p>
+        <ol>
+          <li><strong>WinFsp</strong>：好用也够快，但要装 GPLv3 内核驱动（<code>winfsp-x64.sys</code>），必须过管理员安装弹窗。</li>
+          <li><strong>Dokany</strong>：同样要装驱动，性能还比 WinFsp 弱一截。</li>
+          <li><strong>ProjFS（<code>PrjFlt</code>）</strong>：系统自带，但需要管理员开启可选功能，而且一读就会把整文件落盘水合（hydration），做免解压只读挂载直接失去意义。</li>
+        </ol>
+
+        <p>后来换了个思路：每台 Windows 机器出厂就带了一个签名完备、久经考验的内核文件系统客户端——<code>mrxsmb20.sys</code>。既然如此，干脆在本地起一个纯 C++17、零第三方依赖（Windows 只链 <code>-lws2_32</code>，Linux 只链 <code>-lpthread</code>）的回环 SMB 2.1/3.0/3.1.1 服务端当文件系统前端，看看极限能压到多少。</p>
+
+        <h2>第一版写出来慢得没法用</h2>
+        <p>最朴素的同步 SMB2 服务端（64 KiB 读写上限、没开客户端租约）在 Win10 非管理员沙盒里跑出来的基线很难看：</p>
+        <ul>
+          <li>64 MiB 顺序读：<strong>453.1 MB/s</strong></li>
+          <li>4 KiB 随机读：<strong>1,664 IOPS</strong>（同机 WinFsp <code>memfs-x64</code> 是 4,606 IOPS）</li>
+          <li>元数据（<code>CREATE + CLOSE</code>）：<strong>1,009.5 us/op</strong></li>
+        </ul>
+        <p>随便翻翻目录还行，拿来跑编译或者 <code>git</code> 基本没法忍。</p>
+
+        <h2>真正把性能拉起来的 5 步改动</h2>
+        <ol>
+          <li><strong>SMB2 复合命令（<code>SMB2_FLAGS_RELATED_OPERATIONS</code>）</strong>：把 <code>CREATE -&gt; QUERY_INFO -&gt; READ -&gt; CLOSE</code> 塞进同一个 TCP 往返里，通过 <code>0xFFFFFFFFFFFFFFFF</code> 占位符传递刚打开的 <code>FileId</code>。Linux 回环上元数据延迟直接从 <code>61.8 us/op</code> 降到 <code>23.0 us/op</code>。</li>
+          <li><strong>4 MiB 大 MTU + 512 以上 Credit 窗口 + <code>SIO_LOOPBACK_FAST_PATH</code></strong>：去掉 64 KiB 切块限制，收发缓冲区拉到 4 MiB，关掉 Nagle，Windows 侧开启回环快路径（<code>0x98000010</code>）。</li>
+          <li><strong>文件与目录 Lease V2（<code>RWH</code> / <code>RH</code>）</strong>：允许系统自带的 <code>mrxsmb20.sys</code> 和 <code>cifs.ko</code> 把热点文件和目录项缓存在内存页缓存里，同时依然保持 0 字节磁盘落盘。</li>
+          <li><strong>4 通道并行 + 内核零拷贝发送</strong>：只读底层改成无锁 <code>std::shared_ptr&lt;OpenFd&gt;</code> <code>pread()</code> 吃满多通道；64 KiB 以上的大块顺序读走 Linux <code>sendfile()</code> 和 Windows 动态加载的 <code>TransmitFile()</code>，4 KiB 小包留在单次 <code>send</code> 快路径里。</li>
+          <li><strong>同机直连 SHM 门户（<code>PLYDIR01</code>）+ 无锁环形队列（<code>PLYRNG01</code>）</strong>：对支持自定义 <code>SMB2 IOCTL</code> 的同机工具，未修改的只读文件直接走 <code>CreateFileMappingW</code> / <code>mmap</code> 零拷贝映射（不占双份内存），小请求走 64 字节缓存行对齐的无锁 SPSC 环。</li>
+        </ol>
+
+        <h2>实机基准数据</h2>
+        <p><strong>Windows 10（非管理员沙盒，仅链 <code>-lws2_32</code>，零第三方驱动）：</strong></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th>朴素 SMB3</th>
+                <th>WinFsp（<code>memfs-x64</code>）</th>
+                <th>SMB3 Turbo（Phase 8）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>64 MiB 顺序读（单通道协议）</td>
+                <td>453.1 MB/s</td>
+                <td>1,376.7 MB/s</td>
+                <td class="num">734.0 MB/s（<code>TransmitFile</code>）</td>
+              </tr>
+              <tr>
+                <td>4 KiB 随机读（4 通道协议）</td>
+                <td>1,664 IOPS</td>
+                <td>4,606 IOPS</td>
+                <td class="num">13,415 IOPS（反超 WinFsp 2.91x）</td>
+              </tr>
+              <tr>
+                <td>64 MiB 顺序读（<code>PLYDIR01</code> 直连）</td>
+                <td>453.1 MB/s</td>
+                <td>1,376.7 MB/s</td>
+                <td class="num">1,465.4 MB/s（建链 1.05 ms）</td>
+              </tr>
+              <tr>
+                <td>SHM Ring <code>PING</code> / <code>STAT</code></td>
+                <td>1,009.5 us</td>
+                <td>1,971.2 us</td>
+                <td class="num">0.40 us / 672.1 us</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p><strong>Linux（<code>x86_64</code>，Kernel 6.12.105+，ASan+UBSan 全绿）：</strong></p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>指标</th>
+                <th>朴素 SMB3</th>
+                <th>SMB3 Turbo（Phase 8）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>64 MiB 顺序读（4 通道 <code>sendfile</code>）</td>
+                <td>561.9 MB/s</td>
+                <td class="num">3,126.2 MB/s（5.56x）</td>
+              </tr>
+              <tr>
+                <td>4 KiB 随机读（4 通道无锁 <code>pread</code>）</td>
+                <td>19,432 IOPS</td>
+                <td class="num">141,701 IOPS（7.29x）</td>
+              </tr>
+              <tr>
+                <td>元数据（1-RTT 复合命令）</td>
+                <td>61.8 us/op</td>
+                <td class="num">23.0 us/op（2.69x）</td>
+              </tr>
+              <tr>
+                <td>64 MiB 直连门户（<code>PLYDIR01</code>）</td>
+                <td>561.9 MB/s</td>
+                <td class="num">5,948.5 MB/s（建链 0.07 ms）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>最坑的地方：Win10 的 445 端口</h2>
+        <p>Win11 24H2（build &gt;= 26100）微软终于给 <code>net use</code> 加上了 <code>/TCPPORT</code>，非管理员直接挂盘符、完全不碰 445 端口：</p>
+        <pre><code class="language-powershell">net use Z: \\127.0.0.1\plyfs /TCPPORT:&lt;port&gt; /persistent:no</code></pre>
+        <p>但 Win10 的 <code>mrxsmb20.sys</code> 死咬 445 端口，<code>mklink /D</code> 也要开发者模式或管理员权限。为了不让用户手动敲一堆 <code>netsh</code> 命令，补了个轻量命名管道挂载代理（<code>PLYMNT01</code>），挂载时临时拉起 <code>127.0.0.2:445 -&gt; 127.0.0.1:&lt;port&gt;</code>，卸载时全部清理干净不留残留。虽然不如 Win11 24H2 优雅，但依然不需要任何第三方内核驱动。</p>
+
+        <h2>已知局限</h2>
+        <ul>
+          <li>Win10 下走纯 SMB 协议单通道顺序读（<code>734 MB/s</code>）还是不如 WinFsp（<code>1,376 MB/s</code>），需要同机直连门户才能反超（<code>1,465 MB/s</code>）。</li>
+          <li>带内核级反作弊的网游或强依赖 <code>DRIVE_FIXED</code> 本地盘属性的软件，不太适合走 SMB 重定向挂载。</li>
+          <li>macOS 下 <code>mount_smbfs</code> 免管理员直接可用，但 macOS 15.4+ 原生 <code>FSKit</code> 体验更好。</li>
+        </ul>
+
+        <div class="source-box">
+          <strong>源码与基准（MIT）：</strong>完整实现与可复现测试在 <a href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener">github.com/plyfs/plyfs</a>（<code>src/frontends/smb3/</code> 与 <code>docs/SMB3_LOOPBACK_PERF_AND_ROADMAP.md</code>）。
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="wrap footer-row">
+      <div>PlyFS Contributors | Pure MIT Core</div>
+      <div class="footer-links">
+        <a href="../../">Home</a>
+        <a href="../../archive-mount/">Archives</a>
+        <a href="../../agents/">AI Agents</a>
+        <a href="../../windows-fuse/">FUSE SDK</a>
+        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../assets/prism.min.js"></script>
+  <script src="../../assets/site.js"></script>
+</body>
+</html>
