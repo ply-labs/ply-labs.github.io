@@ -143,7 +143,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.4</span>
+        <span class="nav-ver">v0.5.9</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -163,8 +163,8 @@
 
   <main class="wrap">
     <div class="notice" role="note">
-      <span data-en><strong>PlyFS v0.5.4 SDK:</strong> Drop-in C99 FUSE3/FUSE2 (high-level + low-level), unified UTF-8 C11 VFS/Mount ABI, Python <code>SimpleFS</code>/<code>fusepy</code>, and zero-kext macOS loopback NFSv3 are all live and CI-verified across Windows, Linux &amp; macOS.</span>
-      <span data-zh><strong>PlyFS v0.5.4 SDK：</strong>Drop-in C99 FUSE3/FUSE2（HL + LL）、统一 UTF-8 C11 VFS/Mount ABI、Python <code>SimpleFS</code>/<code>fusepy</code> 及 macOS 免内核扩展 loopback NFSv3 均已落地并通过三端 CI 验证。</span>
+      <span data-en><strong>PlyFS v0.5.9 SDK:</strong> Drop-in C99 FUSE3/FUSE2 (high-level + low-level), unified UTF-8 C11 VFS/Mount ABI, Python <code>SimpleFS</code>/<code>fusepy</code>, and zero-kext macOS loopback NFSv3 are all live and CI-verified across Windows, Linux &amp; macOS.</span>
+      <span data-zh><strong>PlyFS v0.5.9 SDK：</strong>Drop-in C99 FUSE3/FUSE2（HL + LL）、统一 UTF-8 C11 VFS/Mount ABI、Python <code>SimpleFS</code>/<code>fusepy</code> 及 macOS 免内核扩展 loopback NFSv3 均已落地并通过三端 CI 验证。</span>
     </div>
     <section class="hero">
       <span class="status-tag">
@@ -394,9 +394,9 @@ int main(void) {
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.4">
-          <span data-en>Download v0.5.4 SDK &amp; Binaries</span>
-          <span data-zh>下载 v0.5.4 SDK 与发行包</span>
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
+          <span data-en>Download v0.5.9 SDK &amp; Binaries</span>
+          <span data-zh>下载 v0.5.9 SDK 与发行包</span>
         </a>
         <a class="btn" href="https://github.com/plyfs/plyfs/tree/main/examples/fuse3-dropin" target="_blank" rel="noopener">
           <span data-en>View Drop-In FUSE3 Example</span>
@@ -445,7 +445,7 @@ int main(void) {
             </tr>
             <tr>
               <td><span data-en>Driverless Windows fallback</span><span data-zh>Windows 免驱兜底</span></td>
-              <td class="green-cell"><span data-en>Built-in pure-MIT ProjFS fallback (no admin needed)</span><span data-zh>内置纯 MIT ProjFS 免驱兜底（无需管理员）</span></td>
+              <td class="green-cell"><span data-en>Built-in pure-MIT ProjFS fallback (zero third-party driver; requires Windows ProjFS feature)</span><span data-zh>内置纯 MIT ProjFS 免第三方驱动兜底（需开启 Windows ProjFS 系统功能）</span></td>
               <td><span data-en>Kernel driver install required</span><span data-zh>必须安装内核驱动</span></td>
               <td><span data-en>N/A</span><span data-zh>不支持</span></td>
             </tr>
@@ -470,7 +470,7 @@ int main(void) {
           <thead>
             <tr>
               <th><span data-en>Platform</span><span data-zh>平台</span></th>
-              <th><span data-en>Status (v0.5.4)</span><span data-zh>v0.5.4 现状</span></th>
+              <th><span data-en>Status (v0.5.9)</span><span data-zh>v0.5.9 现状</span></th>
               <th><span data-en>Frontends &amp; Packaging</span><span data-zh>挂载前端与交付形态</span></th>
             </tr>
           </thead>
@@ -478,17 +478,17 @@ int main(void) {
             <tr>
               <td><strong>Windows x64</strong></td>
               <td class="green-cell"><span data-en>Full Desktop Mount + SDK</span><span data-zh>完整桌面挂载 + SDK</span></td>
-              <td><span data-en>Unified <code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code> (configurable in <code>plyfs settings</code>), Explorer "Mount Next to File", <code>cowgit</code> + 13-tool MCP, C++17 / C11 SDK</span><span data-zh>统一调度 <code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code>（可在 <code>plyfs settings</code> 切换），右键“在旁边挂载”，<code>cowgit</code> 与 13 工具 MCP，完整 C++17 / C11 SDK</span></td>
+              <td><span data-en>Unified <code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code> (configurable in <code>plyfs settings</code>), Explorer "Mount Next to File", <code>cowgit</code> + 30-tool MCP, C++17 / C11 SDK</span><span data-zh>统一调度 <code>WinFsp 2.2 &gt; Dokany 2 &gt; ProjFS</code>（可在 <code>plyfs settings</code> 切换），右键“在旁边挂载”，<code>cowgit</code> 与 30 工具 MCP，完整 C++17 / C11 SDK</span></td>
             </tr>
             <tr>
               <td><strong>Linux (x86_64 / arm64)</strong></td>
               <td class="green-cell"><span data-en>Unprivileged FUSE3 + SDK</span><span data-zh>非 root FUSE3 挂载 + SDK</span></td>
-              <td><span data-en>Non-root FUSE3 mount + <code>cowgit</code> + 13-tool MCP (WSL2 &amp; native Linux E2E verified), <code>glibc &gt;= 2.28</code> &amp; zero-<code>.so</code> static <code>musl</code> <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> / <code>.tar.gz</code></span><span data-zh>免 sudo FUSE3 挂载 + <code>cowgit</code> + 13 工具 MCP（WSL2 与原生 Linux 实机 E2E 验证），提供 <code>glibc</code> 与 0 <code>.so</code> 静态 <code>musl</code> 发行包</span></td>
+              <td><span data-en>Non-root FUSE3 mount + <code>cowgit</code> + 30-tool MCP (WSL2 &amp; native Linux E2E verified), <code>glibc &gt;= 2.28</code> &amp; zero-<code>.so</code> static <code>musl</code> <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> / <code>.tar.gz</code></span><span data-zh>免 sudo FUSE3 挂载 + <code>cowgit</code> + 30 工具 MCP（WSL2 与原生 Linux 实机 E2E 验证），提供 <code>glibc</code> 与 0 <code>.so</code> 静态 <code>musl</code> 发行包</span></td>
             </tr>
             <tr>
               <td><strong>macOS 13.0+ (Universal)</strong></td>
               <td class="accent-cell"><span data-en>Zero-FUSE SDK/CLI + APFS CowGit</span><span data-zh>免 FUSE SDK/CLI + APFS CowGit</span></td>
-              <td><span data-en>Universal (<code>arm64</code> + <code>x86_64</code>) shipping native APFS <code>clonefile(2)</code> <code>cowgit</code> + 13-tool MCP, zero-FUSE CLI (<code>inspect</code>/<code>ls</code>/<code>cat</code>), and <code>libplyfs.dylib</code> via <code>find_package(plyfs)</code></span><span data-zh>Universal 通用包（<code>arm64</code> + <code>x86_64</code>），含原生 APFS <code>clonefile(2)</code> <code>cowgit</code> 与 13 工具 MCP、免 FUSE CLI 及 <code>libplyfs.dylib</code> SDK</span></td>
+              <td><span data-en>Universal (<code>arm64</code> + <code>x86_64</code>) shipping native APFS <code>clonefile(2)</code> <code>cowgit</code> + 30-tool MCP, zero-FUSE CLI (<code>inspect</code>/<code>ls</code>/<code>cat</code>), and <code>libplyfs.dylib</code> via <code>find_package(plyfs)</code></span><span data-zh>Universal 通用包（<code>arm64</code> + <code>x86_64</code>），含原生 APFS <code>clonefile(2)</code> <code>cowgit</code> 与 30 工具 MCP、免 FUSE CLI 及 <code>libplyfs.dylib</code> SDK</span></td>
             </tr>
           </tbody>
         </table>
@@ -519,7 +519,7 @@ int main(void) {
             </tr>
             <tr>
               <td><strong>ProjFS</strong> <span class="muted">(Driverless)</span></td>
-              <td class="green-cell"><span data-en>Pure MIT · built-in Windows feature, zero third-party driver or admin</span><span data-zh>纯 MIT · Windows 内置特性，零第三方驱动、免管理员</span></td>
+              <td class="green-cell"><span data-en>Pure MIT · built-in Windows feature, zero third-party driver (enable feature once)</span><span data-zh>纯 MIT · Windows 内置特性，零第三方驱动（首次需开启系统功能）</span></td>
               <td><span data-en>Hydrates touched files onto NTFS</span><span data-zh>按实际读取水合到 NTFS</span></td>
               <td><span data-en>Locked-down enterprise/CI boxes, pure-MIT commercial embedding</span><span data-zh>无管理员权限主机、纯 MIT 商业集成、Explorer 右键快查</span></td>
             </tr>
@@ -530,8 +530,8 @@ int main(void) {
 
     <section>
       <span class="status-tag">
-        <span data-en>Shipped in v0.5 — Python SDK, Drop-In FUSE3/FUSE2 &amp; Loopback NFSv3</span>
-        <span data-zh>v0.5 已内置 — Python SDK、Drop-In FUSE3/FUSE2 与 Loopback NFSv3</span>
+        <span data-en>Shipped in v0.5.9 — Python SDK, Drop-In FUSE3/FUSE2 (Experimental for external FS) &amp; Read-Only Loopback NFSv3</span>
+        <span data-zh>v0.5.9 已内置 — Python SDK、Drop-In FUSE3/FUSE2（外部 FS 直编为实验性）与只读 Loopback NFSv3</span>
       </span>
       <h2 style="margin-top:10px;">
         <span data-en>Python Bindings, Unified C11 ABI &amp; Drop-In FUSE3/FUSE2</span>
@@ -539,7 +539,7 @@ int main(void) {
       </h2>
       <div class="grid-2">
         <div class="card">
-          <p class="muted"><span data-en>Install locally from the repository via <code>pip install ./bindings/python</code> (PyPI prebuilt wheels planned for v0.5.4 GA).</span><span data-zh>可通过仓库本地安装 <code>pip install ./bindings/python</code>（PyPI 预编译 wheel 计划随 v0.5.4 正式版上线）。</span></p>
+          <p class="muted"><span data-en>Install locally from the repository via <code>pip install ./bindings/python</code> (zero C compiler required; alongside PlyFS v0.5.9 SDK library).</span><span data-zh>可通过仓库本地安装 <code>pip install ./bindings/python</code>（免 C 编译器，配合 PlyFS v0.5.9 SDK 动态库使用）。</span></p>
           <h3><span data-en><code>bindings/python</code> — Python Custom FS &amp; 28+ Format Reader</span><span data-zh><code>bindings/python</code> — 10 行 Python 自定义跨平台磁盘</span></h3>
           <p class="muted" style="margin:0 0 12px; font-size:0.9rem;">
             <span data-en>Works across Windows (WinFsp / Dokan / ProjFS), Linux (FUSE3), and macOS: zero-compiler <code>ctypes</code> package exposing <code>plyfs.open()</code> (read 28+ formats &amp; remote HTTP ZIPs without drivers), <code>plyfs.mount()</code>, <code>plyfs.SimpleFS</code>, and a <code>fusepy</code> compatibility layer over the unified UTF-8 C11 ABI (<code>plyfs_vfs_c.h</code>).</span>

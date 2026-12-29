@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Replacing WinFsp with a Loopback SMB3 Server on Windows — PlyFS Engineering</title>
-  <meta name="description" content="How we built a zero-driver, zero-dependency C++17 loopback SMB3 filesystem frontend on Windows that reaches 13,415 4K random IOPS (2.91x WinFsp) and 1,465 MB/s via a direct SHM portal.">
+  <meta name="description" content="How we built a pure user-space C++17 loopback SMB3 filesystem frontend on Windows that reaches 13,415 4K random IOPS (2.91x WinFsp) and 1,465 MB/s via a direct SHM portal — plus the Windows 10 port-445 LanmanServer reality check.">
   <link rel="canonical" href="https://plyfs.github.io/blog/windows-loopback-smb3/">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://plyfs.github.io/blog/windows-loopback-smb3/">
-  <meta property="og:title" content="Replacing WinFsp with a Loopback SMB3 Server on Windows (13.4k 4K IOPS, Zero Drivers)">
-  <meta property="og:description" content="Engineering notes on pushing a pure user-space loopback SMB 2.1/3.0/3.1.1 server from 1,664 IOPS to 13,415 IOPS on unprivileged Windows 10 without third-party kernel drivers.">
+  <meta property="og:title" content="Replacing WinFsp with a Loopback SMB3 Server on Windows (13.4k 4K IOPS &amp; Win10 Port 445 Caveats)">
+  <meta property="og:description" content="Engineering notes on pushing a pure user-space loopback SMB 2.1/3.0/3.1.1 server from 1,664 IOPS to 13,415 IOPS, and why Windows 10 LanmanServer port 445 requires a different mount path than Windows 11 24H2+.">
   <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
@@ -177,8 +177,8 @@
       </div>
 
       <h1>
-        <span data-en>Replacing WinFsp with a loopback SMB3 server on Windows (13.4k 4K IOPS, zero drivers)</span>
-        <span data-zh>不用装 WinFsp，也不用管理员权限：用纯用户态 Loopback SMB3 写 Windows 文件系统前端，4K 随机读反超 WinFsp 2.9 倍</span>
+        <span data-en>Replacing WinFsp with a loopback SMB3 server on Windows (13.4k 4K IOPS &amp; Win10 port-445 reality check)</span>
+        <span data-zh>不用装 WinFsp：用纯用户态 Loopback SMB3 写 Windows 文件系统前端，4K 随机读反超 WinFsp 2.9 倍（含 Win10 445 端口实测踩坑）</span>
       </h1>
 
       <div data-en>
@@ -290,7 +290,7 @@
         <h2>The ugly part: Windows 10 port 445</h2>
         <p>On Windows 11 24H2+ (build &gt;= 26100), Microsoft finally added <code>/TCPPORT</code> support to <code>net use</code>, so mounting a drive letter works completely unprivileged with zero port 445 conflict:</p>
         <pre><code class="language-powershell">net use Z: \\127.0.0.1\plyfs /TCPPORT:&lt;port&gt; /persistent:no</code></pre>
-        <p>On Windows 10 (build &lt; 26100), <code>mrxsmb20.sys</code> still hardcodes TCP port 445, and <code>mklink /D</code> requires either Developer Mode or elevation. To avoid telling users to run random <code>netsh</code> commands manually, we added a small named-pipe mount helper (<code>PLYMNT01</code>) that sets up <code>127.0.0.2:445 -&gt; 127.0.0.1:&lt;port&gt;</code> on mount and tears it down cleanly on unmount. Not as clean as Win11 24H2, but still zero custom kernel drivers.</p>
+        <p><strong>Update (Win10 Build 19045 hardware verification):</strong> On Windows 10 (build &lt; 26100), <code>mrxsmb20.sys</code> hardcodes TCP port 445, and Windows&apos; built-in <code>LanmanServer</code> service (<code>System</code> PID 4) binds <code>0.0.0.0:445</code> by default. That blocks <code>127.0.0.2:445</code> portproxy/binding unless <code>LanmanServer</code> is stopped or routed around. Note that the Phase 8 numbers above were measured directly against the user-space loopback SMB3 server over TCP/SHM (not through a conflicted port-445 mount). For real Windows 10 drive-letter mounts without touching <code>LanmanServer</code>, WinFsp remains the default in PlyFS v0.5.9 while we finish a dedicated virtual-subnet Wintun + pure-C lwIP tunnel for v0.6.0.</p>
 
         <h2>Known limits</h2>
         <ul>
@@ -411,7 +411,7 @@
         <h2>最坑的地方：Win10 的 445 端口</h2>
         <p>Win11 24H2（build &gt;= 26100）微软终于给 <code>net use</code> 加上了 <code>/TCPPORT</code>，非管理员直接挂盘符、完全不碰 445 端口：</p>
         <pre><code class="language-powershell">net use Z: \\127.0.0.1\plyfs /TCPPORT:&lt;port&gt; /persistent:no</code></pre>
-        <p>但 Win10 的 <code>mrxsmb20.sys</code> 死咬 445 端口，<code>mklink /D</code> 也要开发者模式或管理员权限。为了不让用户手动敲一堆 <code>netsh</code> 命令，补了个轻量命名管道挂载代理（<code>PLYMNT01</code>），挂载时临时拉起 <code>127.0.0.2:445 -&gt; 127.0.0.1:&lt;port&gt;</code>，卸载时全部清理干净不留残留。虽然不如 Win11 24H2 优雅，但依然不需要任何第三方内核驱动。</p>
+        <p><strong>实机更新（Win10 Build 19045 验证）：</strong>在 Win10（build &lt; 26100）上，不仅 <code>mrxsmb20.sys</code> 写死了 TCP 445 端口，系统自带的 <code>LanmanServer</code> 服务（<code>System</code> PID 4）还会默认抢占 <code>0.0.0.0:445</code>，直接导致 <code>127.0.0.2:445</code> 端口转发或绑定冲突（除非停掉系统文件共享服务或绕开该地址）。上面表格里的 Phase 8 基准数据是同机直连用户态 SMB3 服务端（TCP/SHM）测得的协议极限，而非经过冲突 445 端口的盘符挂载。因此在 PlyFS v0.5.9 中，Win10 默认仍推荐使用 WinFsp 2.2；不碰 <code>LanmanServer</code> 的 Win10 独立虚拟子网 Wintun + 纯 C lwIP 隧道方案正在 v0.6.0 开发验证中。</p>
 
         <h2>已知局限</h2>
         <ul>

@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CowGit by PlyFS v0.5 — Self-Healing CoW Sandboxes &amp; MCP Server for Parallel AI Agents</title>
-  <meta name="description" content="CowGit (PlyFS v0.5): zero-copy CoW sandboxes &amp; git worktrees backed by self-healing PLYSLAB3 ECC (RS(255,223) + RAID-6 P+Q) across Windows (WinFsp 2.2 / Dokany 2), Linux (unprivileged FUSE3) &amp; macOS 13+ (APFS clonefile), with instant rollback, doctor/compact/salvage, and a 13-tool MCP server.">
+  <meta name="description" content="CowGit (PlyFS v0.5): zero-copy CoW sandboxes &amp; git worktrees backed by self-healing PLYSLAB3 ECC (RS(255,223) + RAID-6 P+Q) across Windows (WinFsp 2.2 / Dokany 2), Linux (unprivileged FUSE3) &amp; macOS 13+ (APFS clonefile), with instant rollback, doctor/compact/salvage, and a 30-tool MCP server.">
   <meta name="keywords" content="ai agent sandbox, git worktree alternative, cowgit, plyslab3, ecc slab, claude code worktree, cursor parallel agents, mcp server, windows reflink, winfsp, fuse3, apfs clonefile, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="canonical" href="https://plyfs.github.io/agents/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://plyfs.github.io/agents/">
   <meta property="og:title" content="CowGit by PlyFS v0.5 — Self-Healing CoW Sandboxes &amp; MCP Server for Parallel AI Agents">
-  <meta property="og:description" content="PlyFS v0.5 CowGit: zero-copy CoW sandboxes &amp; worktrees with self-healing PLYSLAB3 ECC, instant rollback, doctor/compact/salvage &amp; 13-tool MCP server across Windows, Linux &amp; macOS.">
+  <meta property="og:description" content="PlyFS v0.5 CowGit: zero-copy CoW sandboxes &amp; worktrees with self-healing PLYSLAB3 ECC, instant rollback, doctor/compact/salvage &amp; 30-tool MCP server across Windows, Linux &amp; macOS.">
   <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -178,7 +178,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.4</span>
+        <span class="nav-ver">v0.5.9</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -198,18 +198,18 @@
 
   <main class="wrap">
     <div class="notice" role="note">
-      <span data-en><strong>New in v0.5.4:</strong> <code>PLYSLAB3</code> self-healing ECC SlabUpper (Dual-Slot Superblock + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>) plus <code>cowgit slab verify|repair|compact</code>, <code>cowgit env seal</code> &amp; best-effort <code>cowgit salvage</code> across Windows, Linux FUSE3, and macOS Universal.</span>
-      <span data-zh><strong>v0.5.4 重磅更新：</strong>引入 <code>PLYSLAB3</code> 自愈纠错单文件 CoW 引擎（双槽超级块 + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>），新增 <code>cowgit slab verify|repair|compact</code>、<code>cowgit env seal</code> 与最佳努力 <code>cowgit salvage</code> 数据抢救，覆盖 Windows、Linux FUSE3 与 macOS Universal。</span>
+      <span data-en><strong>New in v0.5.9:</strong> <code>PLYSLAB3</code> self-healing ECC SlabUpper (Dual-Slot Superblock + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>) plus <code>cowgit slab verify|repair|compact</code>, <code>cowgit env seal</code> &amp; best-effort <code>cowgit salvage</code> across Windows, Linux FUSE3, and macOS Universal.</span>
+      <span data-zh><strong>v0.5.9 重磅更新：</strong>引入 <code>PLYSLAB3</code> 自愈纠错单文件 CoW 引擎（双槽超级块 + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>），新增 <code>cowgit slab verify|repair|compact</code>、<code>cowgit env seal</code> 与最佳努力 <code>cowgit salvage</code> 数据抢救，覆盖 Windows、Linux FUSE3 与 macOS Universal。</span>
     </div>
     <section class="hero">
-      <span class="status-tag"><span data-en>Shipped in v0.5.4 · PLYSLAB3 ECC</span><span data-zh>v0.5.4 已发布 · PLYSLAB3 自愈引擎</span></span>
+      <span class="status-tag"><span data-en>Shipped in v0.5.9 · PLYSLAB3 ECC</span><span data-zh>v0.5.9 已发布 · PLYSLAB3 自愈引擎</span></span>
       <h1>
         <span data-en>Zero-Copy Self-Healing CoW Sandboxes for Parallel AI Coding Agents (CowGit)</span>
         <span data-zh>CowGit：面向并行 AI Agent 的跨平台自愈零拷贝 CoW 沙盒</span>
       </h1>
       <p class="lead">
-        <span data-en>Run parallel Claude Code, Cursor, or Codex tasks without re-installing gigabytes of <code>node_modules</code>, <code>target/</code>, or <code>.venv</code>. Across Windows (<code>WinFsp 2.2</code> / <code>Dokany 2</code>), Linux (unprivileged <code>FUSE3</code>), and macOS 13+ Universal (<code>APFS clonefile</code>), CowGit pairs a self-healing <code>PLYSLAB3</code> ECC slab with instant snapshot/rollback, selective <code>.cowgit.toml</code> worktrees, <code>doctor</code>/<code>compact</code>/<code>salvage</code>, and a built-in 13-tool MCP server.</span>
-        <span data-zh>用并行 Claude Code / Cursor / Codex 开发时，不再需要为每个 <code>git worktree</code> 冷装几 GB 的 <code>node_modules</code>、<code>target/</code> 或 <code>.venv</code>；Agent 跑飞写坏未跟踪文件或构建缓存时也能秒级复原。PlyFS v0.5 的 <code>CowGit</code> 全面覆盖 Windows（<code>WinFsp 2.2</code> / <code>Dokany 2</code>）、Linux（非 root <code>FUSE3</code>）与 macOS 13+ Universal（<code>APFS clonefile</code>），搭载 <code>PLYSLAB3</code> 自愈纠错上层、瞬时快照回滚、<code>doctor</code>/<code>compact</code>/<code>salvage</code> 与 13 工具 MCP Server。</span>
+        <span data-en>Run parallel Claude Code, Cursor, or Codex tasks without re-installing gigabytes of <code>node_modules</code>, <code>target/</code>, or <code>.venv</code>. Across Windows (<code>WinFsp 2.2</code> / <code>Dokany 2</code>), Linux (unprivileged <code>FUSE3</code>), and macOS 13+ Universal (<code>APFS clonefile</code>), CowGit pairs a self-healing <code>PLYSLAB3</code> ECC slab with instant snapshot/rollback, selective <code>.cowgit.toml</code> worktrees, <code>doctor</code>/<code>compact</code>/<code>salvage</code>, and a built-in 30-tool MCP server.</span>
+        <span data-zh>用并行 Claude Code / Cursor / Codex 开发时，不再需要为每个 <code>git worktree</code> 冷装几 GB 的 <code>node_modules</code>、<code>target/</code> 或 <code>.venv</code>；Agent 跑飞写坏未跟踪文件或构建缓存时也能秒级复原。PlyFS v0.5 的 <code>CowGit</code> 全面覆盖 Windows（<code>WinFsp 2.2</code> / <code>Dokany 2</code>）、Linux（非 root <code>FUSE3</code>）与 macOS 13+ Universal（<code>APFS clonefile</code>），搭载 <code>PLYSLAB3</code> 自愈纠错上层、瞬时快照回滚、<code>doctor</code>/<code>compact</code>/<code>salvage</code> 与 30 工具 MCP Server。</span>
       </p>
 
       <div class="os-bar">
@@ -224,14 +224,14 @@
       <div class="cmd-stack">
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.4 Full Desktop (includes CowGit + WinFsp 2.2)
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
+            <pre data-en><code># 1. Install PlyFS v0.5.9 Full Desktop (includes CowGit + WinFsp 2.2)
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
 
 # 2. Verify CoW engine &amp; try an ephemeral PLYSLAB3 sandbox inside any Git repo
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. Persistent sandbox, snapshot/rollback, compact/salvage &amp; 13-tool MCP
+# 3. Persistent sandbox, snapshot/rollback, compact/salvage &amp; 30-tool MCP
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
@@ -239,14 +239,14 @@ cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
 cowgit slab verify agent-a
 cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.4 完整桌面版（内置 CowGit 与 WinFsp 2.2）
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.4/plyfs-setup-0.5.4-x64.exe &amp;&amp; .\plyfs-setup-0.5.4-x64.exe
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9 完整桌面版（内置 CowGit 与 WinFsp 2.2）
+curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
 
 # 2. 体检 CoW 引擎，并在任意 Git 仓库内跑一次退出即焚 PLYSLAB3 沙盒
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. 持久化沙盒（快照/一键回滚）、ECC 校验与在线压缩、19 工具 MCP 自动注册
+# 3. 持久化沙盒（快照/一键回滚）、ECC 校验与在线压缩、30 工具 MCP 自动注册
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
@@ -259,7 +259,7 @@ cowgit mcp install --all</code></pre>
         </div>
         <div class="os-pane" data-os-pane="linux">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.4 (unprivileged FUSE3 + PLYSLAB3 SlabUpper)
+            <pre data-en><code># 1. Install PlyFS v0.5.9 (unprivileged FUSE3 + PLYSLAB3 SlabUpper)
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -267,7 +267,7 @@ export PATH="$HOME/.local/bin:$PATH"
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. Persistent sandbox, snapshot/rollback, online compact &amp; 13-tool MCP
+# 3. Persistent sandbox, snapshot/rollback, online compact &amp; 30-tool MCP
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
@@ -275,7 +275,7 @@ cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
 cowgit slab verify agent-a
 cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.4（非特权 FUSE3 + PLYSLAB3 自愈上层）
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9（非特权 FUSE3 + PLYSLAB3 自愈上层）
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -283,7 +283,7 @@ export PATH="$HOME/.local/bin:$PATH"
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. 持久化沙盒、快照回滚、ECC 校验压缩与 19 工具 MCP 自动注册
+# 3. 持久化沙盒、快照回滚、ECC 校验压缩与 30 工具 MCP 自动注册
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
@@ -296,7 +296,7 @@ cowgit mcp install --all</code></pre>
         </div>
         <div class="os-pane" data-os-pane="mac">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.4 Universal (native APFS clonefile, zero kexts)
+            <pre data-en><code># 1. Install PlyFS v0.5.9 Universal (native APFS clonefile, zero kexts)
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -304,13 +304,13 @@ export PATH="$HOME/.local/bin:$PATH"
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. Persistent sandbox, snapshot/rollback, CoW worktree &amp; 13-tool MCP
+# 3. Persistent sandbox, snapshot/rollback, CoW worktree &amp; 30-tool MCP
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
 cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
 cowgit mcp install --all</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.4 Universal（原生 APFS clonefile，零内核扩展）
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9 Universal（原生 APFS clonefile，零内核扩展）
 curl -fsSL https://plyfs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
@@ -318,7 +318,7 @@ export PATH="$HOME/.local/bin:$PATH"
 cowgit doctor
 cowgit run --on-exit discard -- git status
 
-# 3. 持久化沙盒、快照回滚、零拷贝共享依赖 Worktree 与 13 工具 MCP 自动注册
+# 3. 持久化沙盒、快照回滚、零拷贝共享依赖 Worktree 与 30 工具 MCP 自动注册
 cowgit sandbox create --name agent-a
 cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
@@ -330,9 +330,9 @@ cowgit mcp install --all</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.4">
-          <span data-en>Download v0.5.4</span>
-          <span data-zh>下载 v0.5.4</span>
+        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
+          <span data-en>Download v0.5.9</span>
+          <span data-zh>下载 v0.5.9</span>
         </a>
         <a class="btn" href="https://github.com/plyfs/plyfs/blob/main/docs/cowgit/DESIGN.md">
           <span data-en>CowGit Architecture &amp; CLI Docs</span>
@@ -399,7 +399,7 @@ cowgit mcp install --all</code></pre>
             </tr>
             <tr>
               <td><span data-en>AI Agent / MCP integration</span><span data-zh>AI Agent / MCP 原生集成</span></td>
-              <td class="accent-cell"><span data-en>Built-in 13-tool MCP server (<code>cowgit mcp install --all</code>) + <code>plyfs-cowgit</code> plugin</span><span data-zh>内置 13 工具 MCP Server（<code>cowgit mcp install --all</code>）与 <code>plyfs-cowgit</code> 插件</span></td>
+              <td class="accent-cell"><span data-en>Built-in 30-tool MCP server (<code>cowgit mcp install --all</code>) + <code>plyfs-cowgit</code> plugin</span><span data-zh>内置 30 工具 MCP Server（<code>cowgit mcp install --all</code>）与 <code>plyfs-cowgit</code> 插件</span></td>
               <td><span data-en>Manual shell wrappers</span><span data-zh>需手工拼装脚本</span></td>
               <td><span data-en>Custom orchestrator required</span><span data-zh>需自行编排容器生命周期</span></td>
               <td><span data-en>None built-in</span><span data-zh>无内置集成</span></td>
@@ -423,10 +423,10 @@ cowgit mcp install --all</code></pre>
           </ul>
         </div>
         <div class="card">
-          <h3><span data-en>Lifecycle, 13-Tool MCP Server &amp; Git Shim</span><span data-zh>沙盒生命周期、13 工具 MCP 与可逆 Git Shim</span></h3>
+          <h3><span data-en>Lifecycle, 30-Tool MCP Server &amp; Git Shim</span><span data-zh>沙盒生命周期、30 工具 MCP 与可逆 Git Shim</span></h3>
           <ul>
             <li><span data-en><strong>Ephemeral &amp; persistent sandboxes:</strong> <code>cowgit run --on-exit ask|apply|discard|keep</code>, <code>cowgit sandbox create/snapshot/reset/diff/apply/promote/destroy</code>, and selective <code>.cowgit.toml</code> worktrees (<code>share_ignored</code> &amp; <code>[env.*]</code>).</span><span data-zh><strong>临时与持久沙盒全周期：</strong>支持 <code>cowgit run --on-exit ask|apply|discard|keep</code>、<code>cowgit sandbox create/snapshot/reset/diff/apply/promote/destroy</code> 以及 <code>.cowgit.toml</code> 按目录选择性共享。</span></li>
-            <li><span data-en><strong>Ready for Claude Code, Cursor, Codex &amp; Windsurf:</strong> <code>cowgit mcp install --all</code> registers 13 MCP tools (including <code>sandbox_exec</code> &amp; <code>cowgit_doctor</code>), alongside optional <code>cowgit shim enable|disable</code> (or <code>git cow ...</code>).</span><span data-zh><strong>开箱对接主流 AI 编程工具：</strong><code>cowgit mcp install --all</code> 一键注册 13 个 MCP 工具（含 <code>sandbox_exec</code> 与 <code>cowgit_doctor</code>），另支持可选可逆 <code>cowgit shim enable|disable</code>（或 <code>git cow ...</code>）。</span></li>
+            <li><span data-en><strong>Ready for Claude Code, Cursor, Codex &amp; Windsurf:</strong> <code>cowgit mcp install --all</code> registers 30 MCP tools (including <code>sandbox_exec</code> &amp; <code>cowgit_doctor</code>), alongside optional <code>cowgit shim enable|disable</code> (or <code>git cow ...</code>).</span><span data-zh><strong>开箱对接主流 AI 编程工具：</strong><code>cowgit mcp install --all</code> 一键注册 30 个 MCP 工具（含 <code>sandbox_exec</code> 与 <code>cowgit_doctor</code>），另支持可选可逆 <code>cowgit shim enable|disable</code>（或 <code>git cow ...</code>）。</span></li>
           </ul>
         </div>
       </div>
@@ -449,7 +449,7 @@ cowgit mcp install --all</code></pre>
 
   <footer>
     <div class="wrap footer-row">
-      <div>PlyFS Contributors | CowGit v0.5.4 (MIT Core)</div>
+      <div>PlyFS Contributors | CowGit v0.5.9 (MIT Core)</div>
       <div class="footer-links">
         <a href="../">Home</a>
         <a href="../gaming/">Gaming</a>
