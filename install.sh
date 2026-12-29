@@ -1,7 +1,7 @@
 #!/bin/sh
 # PlyFS Linux & macOS installer (MIT).
 # Usage:
-#   curl -fsSL https://plyfs.github.io/install.sh | sh
+#   curl -fsSL https://ply-labs.github.io/install.sh | sh
 # Options / environment:
 #   PLYFS_VERSION=0.5.8   PLYFS_INSTALL_DIR=$HOME/.local/share/plyfs   PLYFS_BIN_DIR=$HOME/.local/bin
 #   sh install.sh [--version 0.5.8] [--uninstall] [--help]
@@ -21,7 +21,7 @@ usage() {
 PlyFS Linux & macOS Installer
 
 Usage:
-  curl -fsSL https://plyfs.github.io/install.sh | sh
+  curl -fsSL https://ply-labs.github.io/install.sh | sh
   sh install.sh [--version <ver>] [--uninstall] [--help]
 
 Environment variables:
@@ -193,9 +193,9 @@ else
             echo "plyfs-install: detected Windows shell ($OS)." >&2
             echo "Use the native Windows PowerShell installer instead:" >&2
             echo "  Full desktop (recommended — UAC global setup, Dokany 2 + GPL plugins, Explorer menu):" >&2
-            echo "    powershell.exe -NoProfile -Command \"irm https://plyfs.github.io/install-full.ps1 | iex\"" >&2
+            echo "    powershell.exe -NoProfile -Command \"irm https://ply-labs.github.io/install-full.ps1 | iex\"" >&2
             echo "  Pure-MIT user-space CLI (no UAC):" >&2
-            echo "    powershell.exe -NoProfile -Command \"irm https://plyfs.github.io/install.ps1 | iex\"" >&2
+            echo "    powershell.exe -NoProfile -Command \"irm https://ply-labs.github.io/install.ps1 | iex\"" >&2
             exit 1
             ;;
     esac

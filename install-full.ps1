@@ -53,7 +53,7 @@ if (-not $NoWinFsp) {
 if ($WithDokany -and -not $NoDokany) {
     Write-Host "  - Pre-selects Dokany 2 driver (LGPL-3.0, optional secondary engine)"
 }
-Write-Host "  - For pure-MIT user-space CLI without UAC, use: irm https://plyfs.github.io/install.ps1 | iex"
+Write-Host "  - For pure-MIT user-space CLI without UAC, use: irm https://ply-labs.github.io/install.ps1 | iex"
 Write-Host ""
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12

@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag in plyfs/plyfs (leave empty for latest)"
+        description: "Release tag in ply-labs/plyfs (leave empty for latest)"
         required: false
         default: ""
   schedule:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch signed manifests and sync installer versions from plyfs/plyfs release
+      - name: Fetch signed manifests and sync installer versions from ply-labs/plyfs release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG_INPUT: ${{ inputs.tag }}
@@ -32,16 +32,16 @@ jobs:
           if [[ -n "$TAG_INPUT" ]]; then
             TAG="$TAG_INPUT"
           else
-            TAG="$(gh release list -R plyfs/plyfs --limit 1 --json tagName --jq '.[0].tagName')"
+            TAG="$(gh release list -R ply-labs/plyfs --limit 1 --json tagName --jq '.[0].tagName')"
           fi
           if [[ -z "$TAG" ]]; then
-            echo "No releases found in plyfs/plyfs."
+            echo "No releases found in ply-labs/plyfs."
             exit 0
           fi
           VER="${TAG#v}"
-          echo "Checking plyfs/plyfs release: $TAG (version $VER)"
+          echo "Checking ply-labs/plyfs release: $TAG (version $VER)"
 
-          gh release download "$TAG" -R plyfs/plyfs \
+          gh release download "$TAG" -R ply-labs/plyfs \
             --pattern "stable-*.json" \
             --pattern "stable-*.json.sig" \
             --pattern "beta-*.json" \
