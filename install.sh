@@ -9,7 +9,7 @@
 set -eu
 
 VERSION="${PLYFS_VERSION:-0.7.0}"
-REPO_OWNER="${PLYFS_REPO_OWNER:-plyfs}"
+REPO_OWNER="${PLYFS_REPO_OWNER:-ply-labs}"
 REPO_NAME="${PLYFS_REPO_NAME:-plyfs}"
 INSTALL_DIR="${PLYFS_INSTALL_DIR:-${HOME}/.local/share/plyfs}"
 BIN_DIR="${PLYFS_BIN_DIR:-${HOME}/.local/bin}"
