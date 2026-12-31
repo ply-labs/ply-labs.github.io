@@ -1,3 +1,3 @@
 plyfs-ed25519-v1
 key_id=release-2026
-sig=hj4ZoCmjqP/yt5aZ3cZFGBn9sZfU6wWiQVLdAzwV3V9A1YLlmz+3g9XVOITBddJFSDcXVjipqkmqWbW5DmcDAw==
+sig=4LOpv7UhsRobt8SVteSL/cQI8SwyTuDrEw/9EBngYVqkMOal2sbozzFnKLMRWydEfAbjrFvaDvTqdhP4vJHGBQ==

@@ -3,12 +3,12 @@
 # Usage:
 #   curl -fsSL https://ply-labs.github.io/install.sh | sh
 # Options / environment:
-#   PLYFS_VERSION=0.7.0-r1   PLYFS_INSTALL_DIR=$HOME/.local/share/plyfs   PLYFS_BIN_DIR=$HOME/.local/bin
-#   sh install.sh [--version 0.7.0-r1] [--uninstall] [--help]
+#   PLYFS_VERSION=0.7.2-r1   PLYFS_INSTALL_DIR=$HOME/.local/share/plyfs   PLYFS_BIN_DIR=$HOME/.local/bin
+#   sh install.sh [--version 0.7.2-r1] [--uninstall] [--help]
 
 set -eu
 
-VERSION="${PLYFS_VERSION:-0.7.0-r1}"
+VERSION="${PLYFS_VERSION:-0.7.2}"
 REPO_OWNER="${PLYFS_REPO_OWNER:-ply-labs}"
 REPO_NAME="${PLYFS_REPO_NAME:-plyfs}"
 INSTALL_DIR="${PLYFS_INSTALL_DIR:-${HOME}/.local/share/plyfs}"
