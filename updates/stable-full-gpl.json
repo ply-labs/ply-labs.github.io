@@ -2,17 +2,17 @@
   "schema_version": 1,
   "edition": "full-gpl",
   "channel": "stable",
-  "version": "0.7.2",
-  "published_at": "2026-12-31T06:25:31Z",
+  "version": "0.7.3",
+  "published_at": "2026-12-31T07:26:56Z",
   "min_upgrade_from": "0.5.0",
-  "release_notes_url": "https://github.com/ply-labs/plyfs/releases/tag/v0.7.2",
+  "release_notes_url": "https://github.com/ply-labs/plyfs/releases/tag/v0.7.3",
   "requires_driver_upgrade": false,
   "assets": {
     "windows-x64": {
-      "filename": "plyfs-setup-0.7.2-x64.exe",
-      "url": "https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe",
-      "sha256": "fade47a841577a74dcc0a7d63a149e18e1b58d9e5b8c83abe0ec30b205611a4e",
-      "size": 9700890
+      "filename": "plyfs-setup-0.7.3-x64.exe",
+      "url": "https://github.com/ply-labs/plyfs/releases/download/v0.7.3/plyfs-setup-0.7.3-x64.exe",
+      "sha256": "e04a2c2e69202e9cded7c4b3127d4a6788c75549d46b84a23e20a207197a9af8",
+      "size": 9708257
     }
   }
 }
