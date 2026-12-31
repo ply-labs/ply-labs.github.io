@@ -25,7 +25,7 @@ Usage:
   sh install.sh [--version <ver>] [--uninstall] [--help]
 
 Environment variables:
-  PLYFS_VERSION       Release version to install (default: 0.7.0-r1)
+  PLYFS_VERSION       Release version to install (default: 0.7.2)
   PLYFS_FLAVOR        Linux bundle flavor: auto (default), static, or glibc
   PLYFS_INSTALL_DIR   Target root directory (default: $HOME/.local/share/plyfs)
   PLYFS_BIN_DIR       Symlink bin directory (default: $HOME/.local/bin)
