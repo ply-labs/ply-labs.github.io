@@ -462,7 +462,7 @@
       position: absolute; inset: 0; z-index: 30; border-radius: 0; background: #070a10; border: none;
       display: flex; flex-direction: column; overflow: hidden;
       opacity: 0; pointer-events: none; transform: scale(0.93);
-      transition: opacity 0.3s ease, transform 0.44s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity 0.42s ease, transform 0.58s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .pop-minetest.show { opacity: 1; pointer-events: auto; transform: scale(1); }
     .mt-viewport { position: relative; flex: 1; overflow: hidden; background: #070a10; }
@@ -478,25 +478,25 @@
 
     .mt-splash {
       position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 50% 45%, #162436 0%, #070a10 72%); transition: opacity 0.55s ease;
+      background: radial-gradient(circle at 50% 45%, #162436 0%, #070a10 72%); transition: opacity 0.85s ease;
     }
     .mt-splash.fade { opacity: 0; pointer-events: none; }
     .mt-logo-wrap {
       transform: scale(0.76); opacity: 0;
-      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.7s ease;
+      transition: transform 2.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
       display: flex; flex-direction: column; align-items: center;
     }
     .mt-splash.active .mt-logo-wrap { transform: scale(1.06); opacity: 1; }
     .mt-brand { margin-top: 12px; font-family: var(--mono); font-size: 30px; font-weight: 800; letter-spacing: 0.24em; color: #f8fafc; text-shadow: 0 0 24px rgba(52, 211, 153, 0.45); }
     .mt-sub { margin-top: 5px; font-family: var(--mono); font-size: 11px; color: #94a3b8; letter-spacing: 0.08em; }
     .mt-loadbar { width: 190px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 99px; margin-top: 14px; overflow: hidden; }
-    .mt-loadfill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #38bdf8); transition: width 1.1s ease-out; }
+    .mt-loadfill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #38bdf8); transition: width 2.1s cubic-bezier(0.22, 1, 0.36, 1); }
     .mt-splash.active .mt-loadfill { width: 100%; }
 
     .mt-menu {
       position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
       background: linear-gradient(180deg, rgba(8,14,26,0.22) 0%, rgba(8,14,26,0.52) 100%);
-      opacity: 0; pointer-events: none; transition: opacity 0.55s ease;
+      opacity: 0; pointer-events: none; transition: opacity 0.85s ease;
     }
     .mt-menu.show { opacity: 1; pointer-events: auto; }
     .mt-menu-title { font-family: var(--mono); font-size: 32px; font-weight: 800; letter-spacing: 0.18em; color: #fff; text-shadow: 0 3px 16px rgba(0,0,0,0.75); margin-bottom: 4px; }
@@ -1137,29 +1137,34 @@
         const tvX = isWin ? 46.2 : (curOS === 'mac' ? 47.8 : 92);
         const tvY = isWin ? 95.6 : (curOS === 'mac' ? 94.5 : 2.5);
 
-        // 1. Move cursor down to Task View button on taskbar
+        // 1. Move cursor down to Task View button on taskbar (highlight only AFTER arrival)
         setStory(`打开 ${OS_CFG[curOS].tvName}，切换到桌面 ${targetIdx + 1}...`);
-        $('tbTaskView').classList.add('tv-pulse');
         moveCursor(tvX, tvY, true);
 
+        at(720, () => {
+          $('tbTaskView').classList.add('tv-pulse');
+        });
+
         // 2. Click Task View -> desktop zooms out + 4 thumbnails rise from bottom!
-        at(780, () => {
+        at(960, () => {
           clickAt(tvX, tvY);
           $('tbTaskView').classList.remove('tv-pulse');
           setTaskView(true);
         });
 
-        // 3. Glide cursor onto target desktop thumbnail card
+        // 3. Glide cursor onto target desktop thumbnail card (highlight ONLY AFTER cursor arrives)
         const cardX = 14 + targetIdx * 24;
         const cardY = 79;
-        at(1520, () => {
+        at(1680, () => {
           moveCursor(cardX, cardY, true);
+        });
+        at(2400, () => {
           const cards = document.querySelectorAll('.tv-card');
           cards.forEach((c, i) => c.classList.toggle('sim-hover', i === targetIdx));
         });
 
         // 4. Click target desktop card -> zoom back in and play!
-        at(2350, () => {
+        at(2860, () => {
           clickAt(cardX, cardY);
           moveCursor(cardX, cardY, false);
           document.querySelectorAll('.tv-card').forEach(c => c.classList.remove('sim-hover'));
@@ -1167,7 +1172,7 @@
           clearTimers();
           curIdx = targetIdx;
           updateDeskUI();
-          at(240, () => DESKTOPS[curIdx].run(finalStopMessage));
+          at(260, () => DESKTOPS[curIdx].run(finalStopMessage));
         });
       }
 
@@ -1311,8 +1316,8 @@
         $('tbGame').classList.add('open');
         $('macDockGame').classList.add('open');
 
-        at(80, () => $('mtSplash').classList.add('active'));
-        at(1300, () => {
+        at(240, () => $('mtSplash').classList.add('active'));
+        at(2650, () => {
           startVoxelCanvas();
           $('mtCanvas').classList.add('live');
           $('mtSplash').classList.add('fade');
@@ -1378,7 +1383,7 @@
           $('pFooter').innerHTML = `<span>2 个项目</span><span>${cfg.dlPath}</span>`;
 
           at(450, () => moveCursor(44, 31, true));
-          at(1150, () => {
+          at(1180, () => {
             pList.querySelector('.file-row').classList.add('selected');
             clickAt(44, 31);
             setStory('右键压缩包 → 选择「使用 PlyFS 挂载到旁边」（跳过 14 分钟解压）');
@@ -1386,8 +1391,9 @@
             $('ctxPlyfsLabel').textContent = '⚡ 使用 PlyFS 挂载到旁边';
             m.classList.add('show');
           });
-          at(1900, () => { moveCursor(53, 44, true); $('ctxPlyfsItem').classList.add('hover'); });
-          at(2600, () => {
+          at(1850, () => moveCursor(53, 44, true));
+          at(2560, () => $('ctxPlyfsItem').classList.add('hover'));
+          at(2920, () => {
             clickAt(53, 44); $('ctxMenu').classList.remove('show');
             renderFileTable($('pBody'), [
               baseFiles[0],
@@ -1399,15 +1405,16 @@
             $('winSecondary').className = 'win secondary-open';
             $('tbMounted').classList.add('open');
             setMonitor('DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span> ｜ 挂载耗时 0.15 s');
-            setStory('文件夹弹开 → 双击 minetest.exe 直接全屏运行');
+            setStory('文件夹弹开 → 指针移向 minetest.exe 准备双击启动');
           });
-          at(3250, () => { moveCursor(62, 31, true); const first = sList.querySelector('.file-row'); if (first) first.click(); });
-          at(3950, () => {
-            clickAt(62, 31); at(130, () => clickAt(62, 31)); moveCursor(62, 31, false);
+          at(3600, () => moveCursor(62, 31, true));
+          at(4320, () => { const first = sList.querySelector('.file-row'); if (first) first.click(); });
+          at(4680, () => {
+            clickAt(62, 31); at(140, () => clickAt(62, 31)); moveCursor(62, 31, false);
             launchMinetestGame();
-            setStory('Minetest 已全屏开玩（0 B 写入），左下角传统解压还在 14% 煎熬！', 'done');
+            setStory('Minetest 正在从 ZIP 内部全屏启动（写入 0 B），传统解压仍在左下角煎熬', 'done');
           });
-          at(7400, () => {
+          at(10300, () => {
             if (guidedIntroActive || continuousTour) {
               runSimulatedTaskViewSwitch(1, guidedIntroActive && !continuousTour);
             }
@@ -1434,13 +1441,14 @@
             setMonitor('DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span> ｜ 挂载耗时 0.14 s');
             setStory('挂载完成 → 双击直接全屏启动 Minetest');
           });
-          at(2750, () => { moveCursor(62, 31, true); const first = sList.querySelector('.file-row'); if (first) first.click(); });
-          at(3450, () => {
-            clickAt(62, 31); at(130, () => clickAt(62, 31)); moveCursor(62, 31, false);
+          at(2700, () => moveCursor(62, 31, true));
+          at(3420, () => { const first = sList.querySelector('.file-row'); if (first) first.click(); });
+          at(3780, () => {
+            clickAt(62, 31); at(140, () => clickAt(62, 31)); moveCursor(62, 31, false);
             launchMinetestGame();
-            setStory('Minetest 已全屏开玩（0 B 写入），左下角传统解压还在 14% 煎熬！', 'done');
+            setStory('Minetest 正在从 ZIP 内部全屏启动（写入 0 B），传统解压仍在左下角煎熬', 'done');
           });
-          at(6900, () => {
+          at(9400, () => {
             if (guidedIntroActive || continuousTour) {
               runSimulatedTaskViewSwitch(1, guidedIntroActive && !continuousTour);
             }
@@ -1597,8 +1605,9 @@
             $('ctxPlyfsLabel').textContent = '⚡ 使用 PlyFS 穿透挂载分区';
             m.classList.add('show');
           });
-          at(1800, () => { moveCursor(53, 44, true); $('ctxPlyfsItem').classList.add('hover'); });
-          at(2450, () => {
+          at(1750, () => moveCursor(53, 44, true));
+          at(2460, () => $('ctxPlyfsItem').classList.add('hover'));
+          at(2820, () => {
             clickAt(53, 44); $('ctxMenu').classList.remove('show'); moveCursor(53, 44, false);
             $('winPrimary').className = 'win primary-left'; $('winSecondary').className = 'win secondary-open';
             $('tbMounted').classList.add('open'); openImageInRight(images[0]);
