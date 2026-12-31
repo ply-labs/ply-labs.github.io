@@ -7,17 +7,17 @@
   <meta name="description" content="CowGit (PlyFS v0.5): zero-copy CoW sandboxes &amp; git worktrees backed by self-healing PLYSLAB3 ECC (RS(255,223) + RAID-6 P+Q) across Windows (WinFsp 2.2 / Dokany 2), Linux (unprivileged FUSE3) &amp; macOS 13+ (APFS clonefile), with instant rollback, doctor/compact/salvage, and a 30-tool MCP server.">
   <meta name="keywords" content="ai agent sandbox, git worktree alternative, cowgit, plyslab3, ecc slab, claude code worktree, cursor parallel agents, mcp server, windows reflink, winfsp, fuse3, apfs clonefile, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href="https://plyfs.github.io/agents/">
+  <link rel="canonical" href="https://ply-labs.github.io/agents/">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://plyfs.github.io/agents/">
+  <meta property="og:url" content="https://ply-labs.github.io/agents/">
   <meta property="og:title" content="CowGit by PlyFS v0.5 — Self-Healing CoW Sandboxes &amp; MCP Server for Parallel AI Agents">
   <meta property="og:description" content="PlyFS v0.5 CowGit: zero-copy CoW sandboxes &amp; worktrees with self-healing PLYSLAB3 ECC, instant rollback, doctor/compact/salvage &amp; 30-tool MCP server across Windows, Linux &amp; macOS.">
-  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta property="og:image" content="https://ply-labs.github.io/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PlyFS — Mount more. Extract less.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta name="twitter:image" content="https://ply-labs.github.io/assets/og-card.png">
   <style>
     :root {
       --bg: #0d1117;
@@ -178,7 +178,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.9</span>
+        <span class="nav-ver">v0.7.2</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -189,7 +189,7 @@
         <a href="../agents/" aria-current="page"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
         <a href="../windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
         <span class="nav-actions">
-          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <a class="gh-nav" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
           <button class="lang-btn" id="langBtn" type="button">中文</button>
         </span>
       </nav>
@@ -198,11 +198,11 @@
 
   <main class="wrap">
     <div class="notice" role="note">
-      <span data-en><strong>New in v0.5.9:</strong> <code>PLYSLAB3</code> self-healing ECC SlabUpper (Dual-Slot Superblock + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>) plus <code>cowgit slab verify|repair|compact</code>, <code>cowgit env seal</code> &amp; best-effort <code>cowgit salvage</code> across Windows, Linux FUSE3, and macOS Universal.</span>
-      <span data-zh><strong>v0.5.9 重磅更新：</strong>引入 <code>PLYSLAB3</code> 自愈纠错单文件 CoW 引擎（双槽超级块 + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>），新增 <code>cowgit slab verify|repair|compact</code>、<code>cowgit env seal</code> 与最佳努力 <code>cowgit salvage</code> 数据抢救，覆盖 Windows、Linux FUSE3 与 macOS Universal。</span>
+      <span data-en><strong>New in v0.7.2:</strong> <code>PLYSLAB3</code> self-healing ECC SlabUpper (Dual-Slot Superblock + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>) plus <code>cowgit slab verify|repair|compact</code>, <code>cowgit env seal</code> &amp; best-effort <code>cowgit salvage</code> across Windows, Linux FUSE3, and macOS Universal.</span>
+      <span data-zh><strong>v0.7.2 重磅更新：</strong>引入 <code>PLYSLAB3</code> 自愈纠错单文件 CoW 引擎（双槽超级块 + <code>RS(255,223)</code> + RAID-6 <code>P+Q</code>），新增 <code>cowgit slab verify|repair|compact</code>、<code>cowgit env seal</code> 与最佳努力 <code>cowgit salvage</code> 数据抢救，覆盖 Windows、Linux FUSE3 与 macOS Universal。</span>
     </div>
     <section class="hero">
-      <span class="status-tag"><span data-en>Shipped in v0.5.9 · PLYSLAB3 ECC</span><span data-zh>v0.5.9 已发布 · PLYSLAB3 自愈引擎</span></span>
+      <span class="status-tag"><span data-en>Shipped in v0.7.2 · PLYSLAB3 ECC</span><span data-zh>v0.7.2 已发布 · PLYSLAB3 自愈引擎</span></span>
       <h1>
         <span data-en>Zero-Copy Self-Healing CoW Sandboxes for Parallel AI Coding Agents (CowGit)</span>
         <span data-zh>CowGit：面向并行 AI Agent 的跨平台自愈零拷贝 CoW 沙盒</span>
@@ -224,8 +224,8 @@
       <div class="cmd-stack">
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.9 Full Desktop (includes CowGit + WinFsp 2.2)
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+            <pre data-en><code># 1. Install PlyFS v0.7.2 Full Desktop (includes CowGit + WinFsp 2.2)
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. Verify CoW engine &amp; try an ephemeral PLYSLAB3 sandbox inside any Git repo
 cowgit doctor
@@ -239,8 +239,8 @@ cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
 cowgit slab verify agent-a
 cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9 完整桌面版（内置 CowGit 与 WinFsp 2.2）
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.7.2 完整桌面版（内置 CowGit 与 WinFsp 2.2）
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. 体检 CoW 引擎，并在任意 Git 仓库内跑一次退出即焚 PLYSLAB3 沙盒
 cowgit doctor
@@ -259,8 +259,8 @@ cowgit mcp install --all</code></pre>
         </div>
         <div class="os-pane" data-os-pane="linux">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.9 (unprivileged FUSE3 + PLYSLAB3 SlabUpper)
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-en><code># 1. Install PlyFS v0.7.2 (unprivileged FUSE3 + PLYSLAB3 SlabUpper)
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. Verify FUSE3 engine &amp; run an ephemeral sandbox inside any Git repo
@@ -275,8 +275,8 @@ cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
 cowgit slab verify agent-a
 cowgit slab compact agent-a
 cowgit mcp install --all</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9（非特权 FUSE3 + PLYSLAB3 自愈上层）
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.7.2（非特权 FUSE3 + PLYSLAB3 自愈上层）
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. 体检 FUSE3 引擎，并在任意 Git 仓库内跑一次临时沙盒
@@ -296,8 +296,8 @@ cowgit mcp install --all</code></pre>
         </div>
         <div class="os-pane" data-os-pane="mac">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.9 Universal (native APFS clonefile, zero kexts)
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-en><code># 1. Install PlyFS v0.7.2 Universal (native APFS clonefile, zero kexts)
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. Verify APFS engine &amp; run an ephemeral sandbox inside any Git repo
@@ -310,8 +310,8 @@ cowgit sandbox snapshot agent-a --label before-refactor
 cowgit sandbox reset agent-a --snapshot before-refactor
 cowgit worktree add ../feat-x -b feat/x --share-ignored node_modules
 cowgit mcp install --all</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9 Universal（原生 APFS clonefile，零内核扩展）
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.7.2 Universal（原生 APFS clonefile，零内核扩展）
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. 体检 APFS 引擎，并在任意 Git 仓库内跑一次临时沙盒
@@ -330,15 +330,15 @@ cowgit mcp install --all</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>Download v0.5.9</span>
-          <span data-zh>下载 v0.5.9</span>
+        <a class="btn primary" href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>Download v0.7.2</span>
+          <span data-zh>下载 v0.7.2</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/blob/main/docs/cowgit/DESIGN.md">
+        <a class="btn" href="https://github.com/ply-labs/plyfs/blob/main/docs/cowgit/DESIGN.md">
           <span data-en>CowGit Architecture &amp; CLI Docs</span>
           <span data-zh>查看 CowGit 架构与命令文档</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/blob/main/docs/wave2/SLAB_ECC_AND_FUZZ_REPORT.md">
+        <a class="btn" href="https://github.com/ply-labs/plyfs/blob/main/docs/wave2/SLAB_ECC_AND_FUZZ_REPORT.md">
           <span data-en>PLYSLAB3 ECC &amp; Fuzz Report</span>
           <span data-zh>PLYSLAB3 自愈与压测报告</span>
         </a>
@@ -440,8 +440,8 @@ cowgit mcp install --all</code></pre>
           <span data-zh><strong>CowGit 帮你的并行 AI Agent 省下了大量冷装和回滚时间？</strong>欢迎去 GitHub 点个 Star，让更多 Claude Code / Cursor / Codex 开发者发现它。</span>
         </p>
         <div class="star-actions">
-          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
-          <a class="btn" href="https://github.com/plyfs/plyfs/discussions/5" target="_blank" rel="noopener"><span data-en>Agent Feedback</span><span data-zh>Agent 集成反馈</span></a>
+          <a class="btn-star" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
+          <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/5" target="_blank" rel="noopener"><span data-en>Agent Feedback</span><span data-zh>Agent 集成反馈</span></a>
         </div>
       </div>
     </section>
@@ -449,7 +449,7 @@ cowgit mcp install --all</code></pre>
 
   <footer>
     <div class="wrap footer-row">
-      <div>PlyFS Contributors | CowGit v0.5.9 (MIT Core)</div>
+      <div>PlyFS Contributors | CowGit v0.7.2 (MIT Core)</div>
       <div class="footer-links">
         <a href="../">Home</a>
         <a href="../gaming/">Gaming</a>
@@ -457,7 +457,7 @@ cowgit mcp install --all</code></pre>
         <a href="../sshfs/">SSHFS</a>
         <a href="../windows-fuse/">FUSE SDK</a>
         <a href="../archive-mount/">Archive Mount</a>
-        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <a href="https://github.com/ply-labs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>

@@ -7,17 +7,17 @@
   <meta name="description" content="Compress 300-900 GB single-player games and modpacks into DwarFS and mount on Windows with 0 B disk writes via WinFsp 2.2 or Dokany 2, automatic idle page-out, and COW overlay support.">
   <meta name="keywords" content="plyfs, dwarfs, winfsp, dokany, game compression, compactgui alternative, modpack, zero write mount, windows fuse">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href="https://plyfs.github.io/gaming/">
+  <link rel="canonical" href="https://ply-labs.github.io/gaming/">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://plyfs.github.io/gaming/">
+  <meta property="og:url" content="https://ply-labs.github.io/gaming/">
   <meta property="og:title" content="PlyFS Gaming — Freeze-Dry Large Games &amp; Modpacks with Zero Disk Writes">
   <meta property="og:description" content="Compress 300-900 GB single-player games and modpacks into DwarFS and mount on Windows with 0 B disk writes via WinFsp 2.2 or Dokany 2, automatic idle page-out, and COW overlay support.">
-  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta property="og:image" content="https://ply-labs.github.io/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PlyFS — Mount more. Extract less.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta name="twitter:image" content="https://ply-labs.github.io/assets/og-card.png">
   <style>
     :root {
       --bg: #0d1117;
@@ -179,7 +179,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.9</span>
+        <span class="nav-ver">v0.7.2</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -190,7 +190,7 @@
         <a href="../agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
         <a href="../windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
         <span class="nav-actions">
-          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <a class="gh-nav" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
           <button class="lang-btn" id="langBtn" type="button">中文</button>
         </span>
       </nav>
@@ -199,7 +199,7 @@
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Ready in v0.5.9</span>
+      <span class="status-tag">Ready in v0.7.2</span>
       <h1>
         <span data-en>Mount Local &amp; Remote HTTP Game Archives (.zip / .iso / .dwarfs) with Zero Extraction</span>
         <span data-zh>本地与远程 HTTP 游戏整合包免解压直挂（.zip / .iso / .dwarfs 零写入开玩）</span>
@@ -221,8 +221,8 @@
       <div class="cmd-stack">
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.9 Full Desktop (WinFsp 2.2 + DwarFS plugin + Explorer menu)
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+            <pre data-en><code># 1. Install PlyFS v0.7.2 Full Desktop (WinFsp 2.2 + DwarFS plugin + Explorer menu)
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. Mount a local or remote HTTP(S) game/modpack .zip with isolated CoW saves
 plyfs mount MyGame.zip X:              # Or right-click file -&gt; "Mount Next to File"
@@ -235,8 +235,8 @@ plyfs unmount X:                       # Clean unmount
 # 3. Optional (advanced): freeze-dry huge libraries into .dwarfs (compression varies by game)
 mkdwarfs -i D:\Games\MyGame -o MyGame.dwarfs -S 22 --order=path -W 0
 plyfs mount MyGame.dwarfs X:</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9 完整桌面版（WinFsp 2.2 + DwarFS 插件 + 右键菜单）
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.7.2 完整桌面版（WinFsp 2.2 + DwarFS 插件 + 右键菜单）
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. 免解压直挂本地或远程 HTTP(S) .zip 游戏整合包（支持 --cow 独立存档与按需稀疏缓存）
 plyfs mount MyGame.zip X:              # 或右键压缩包直接点“在旁边挂载”
@@ -254,8 +254,8 @@ plyfs mount MyGame.dwarfs X:</code></pre>
         </div>
         <div class="os-pane" data-os-pane="linux">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.9 (unprivileged FUSE3, glibc or static musl)
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-en><code># 1. Install PlyFS v0.7.2 (unprivileged FUSE3, glibc or static musl)
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. Mount local or remote HTTP(S) .zip / .iso / .squashfs without sudo or extracting
@@ -275,8 +275,8 @@ fusermount3 -u /tmp/plyfs-game
 rm -f "$ready"
 rmdir "$ready_dir"
 # Note: Static dwarfs.dll plugin is currently bundled in the Windows Full-GPL release.</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9（非特权 FUSE3，自动选择 glibc 或全静态 musl）
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.7.2（非特权 FUSE3，自动选择 glibc 或全静态 musl）
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. 免 sudo、免解压直接挂载本地或远程 HTTP(S) .zip / .iso / .squashfs 游戏整合包
@@ -301,20 +301,20 @@ rmdir "$ready_dir"
         </div>
         <div class="os-pane" data-os-pane="mac">
           <div class="cmd-box">
-            <pre data-en><code># macOS v0.5.9 provides zero-FUSE archive inspection (no desktop game mount driver yet)
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-en><code># macOS v0.7.2 provides zero-FUSE archive inspection (no desktop game mount driver yet)
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # Inspect &amp; verify a game ISO / SquashFS image without unpacking
-curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
+curl -fsSL https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /</code></pre>
-            <pre data-zh><code># macOS v0.5.9 提供免 FUSE 镜像探测命令行（暂不含桌面游戏挂载驱动）
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-zh><code># macOS v0.7.2 提供免 FUSE 镜像探测命令行（暂不含桌面游戏挂载驱动）
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 免解包探测与浏览游戏 ISO / SquashFS 镜像内容
-curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
+curl -fsSL https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
@@ -323,22 +323,22 @@ plyfs ls /tmp/demo.qcow2 /</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>Download v0.5.9 for Windows (.exe)</span>
-          <span data-zh>一键下载 Windows v0.5.9 安装包 (.exe)</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>Download v0.7.2 for Windows (.exe)</span>
+          <span data-zh>一键下载 Windows v0.7.2 安装包 (.exe)</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>All v0.5.9 Assets &amp; Full-GPL .zip</span>
+        <a class="btn" href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>All v0.7.2 Assets &amp; Full-GPL .zip</span>
           <span data-zh>全部版本 / 离线包</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/4">
+        <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/4">
           <span data-en>Gaming Discussion</span>
           <span data-zh>游戏直挂专题讨论</span>
         </a>
       </div>
       <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
-        <span data-en>Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>If your terminal cannot reach <code>github.io</code>, download the installer or offline <code>.zip</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">GitHub Releases</a>.</span>
-        <span data-zh>Linux / macOS 一键安装：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code><br>若终端无法直连 <code>github.io</code>，可直接从 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">GitHub Releases</a> 浏览器下载安装包或离线 <code>.zip</code>。</span>
+        <span data-en>Linux / macOS shell installer: <code>curl -fsSL https://ply-labs.github.io/install.sh | sh</code><br>If your terminal cannot reach <code>github.io</code>, download the installer or offline <code>.zip</code> directly in your browser from <a href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">GitHub Releases</a>.</span>
+        <span data-zh>Linux / macOS 一键安装：<code>curl -fsSL https://ply-labs.github.io/install.sh | sh</code><br>若终端无法直连 <code>github.io</code>，可直接从 <a href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">GitHub Releases</a> 浏览器下载安装包或离线 <code>.zip</code>。</span>
       </p>
     </section>
 
@@ -430,8 +430,8 @@ plyfs ls /tmp/demo.qcow2 /</code></pre>
           <span data-zh><strong>帮你省下了 SSD 空间？</strong>欢迎顺手去 GitHub 点个 Star，让更多玩家与整合包作者看到这个免费开源工具。</span>
         </p>
         <div class="star-actions">
-          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
-          <a class="btn" href="https://github.com/plyfs/plyfs/discussions/4" target="_blank" rel="noopener"><span data-en>Share Your Setup</span><span data-zh>交流游戏实测</span></a>
+          <a class="btn-star" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
+          <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/4" target="_blank" rel="noopener"><span data-en>Share Your Setup</span><span data-zh>交流游戏实测</span></a>
         </div>
       </div>
     </section>
@@ -447,7 +447,7 @@ plyfs ls /tmp/demo.qcow2 /</code></pre>
         <a href="../agents/">AI Agents</a>
         <a href="../windows-fuse/">FUSE SDK</a>
         <a href="../archive-mount/">Archive Mount</a>
-        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <a href="https://github.com/ply-labs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>

@@ -7,17 +7,17 @@
   <meta name="description" content="Cascade HTTP Range -> Seekable Zstd (.zst)/QCOW2/VHDX/VMDK/DMG -> GPT/MBR -> APFS/Ext4/EROFS/F2FS/ISO/UDF/WIM/ASAR/SquashFS/ZIP/TAR with zero temp-disk bloat and 20M libFuzzer hardening.">
   <meta name="keywords" content="archive mount, seekable zstd mount, mount qcow2, mount vhdx, mount dmg, mount apfs windows, mount iso, squashfs windows, 压缩包挂载, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href="https://plyfs.github.io/archive-mount/">
+  <link rel="canonical" href="https://ply-labs.github.io/archive-mount/">
   <meta property="og:title" content="PlyFS Archive Mount — Zero-Temp-Disk Cascading Mount for Disk Images &amp; Archives">
   <meta property="og:description" content="Inspect and mount nested containers, Seekable Zstd, partitions, and 28+ filesystems on demand on Windows (WinFsp 2.2/Dokany 2/ProjFS), Linux FUSE3 &amp; macOS CLI with 20M libFuzzer + RejectEscape security.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://plyfs.github.io/archive-mount/">
-  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta property="og:url" content="https://ply-labs.github.io/archive-mount/">
+  <meta property="og:image" content="https://ply-labs.github.io/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PlyFS — Mount more. Extract less.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta name="twitter:image" content="https://ply-labs.github.io/assets/og-card.png">
   <style>
     :root {
       --bg: #0d1117;
@@ -185,7 +185,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.9</span>
+        <span class="nav-ver">v0.7.2</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -196,7 +196,7 @@
         <a href="../agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
         <a href="../windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
         <span class="nav-actions">
-          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <a class="gh-nav" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
           <button class="lang-btn" id="langBtn" type="button">中文</button>
         </span>
       </nav>
@@ -205,7 +205,7 @@
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Ready in v0.5.9</span>
+      <span class="status-tag">Ready in v0.7.2</span>
       <h1>
         <span data-en>Zero-Temp-Disk Cascading Mount for Archives &amp; Disk Images</span>
         <span data-zh>压缩包与虚拟机磁盘镜像零临时盘级联直挂</span>
@@ -227,48 +227,48 @@
       <div class="cmd-stack">
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.9 Full Desktop (or use install.ps1 for pure-MIT driverless CLI)
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+            <pre data-en><code># 1. Install PlyFS v0.7.2 Full Desktop (or use install.ps1 for pure-MIT driverless CLI)
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. Inspect our live 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample over HTTP Range without downloading the entire image
-plyfs inspect --allow-remote https://plyfs.github.io/assets/demo-qcow2-iso.qcow2
+plyfs inspect --allow-remote https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2
 
 # 3. Mount a remote HTTP(S) ZIP on demand with sparse caching + CoW, or local QCOW2
 $zipUrl = Read-Host "HTTP(S) ZIP URL"
 plyfs mount $zipUrl C:\mnt\zip --cow C:\mnt\cow --http-cache sparse
-irm https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
+irm https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
 plyfs mount -d demo.qcow2#part=1 C:\mnt\demo</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9 完整桌面版（纯 MIT 免驱 CLI 可用 install.ps1）
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.7.2 完整桌面版（纯 MIT 免驱 CLI 可用 install.ps1）
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. 通过 HTTP Range 按需探测 14 KB 示例镜像（QCOW2 -&gt; GPT -&gt; ISO9660）
-plyfs inspect --allow-remote https://plyfs.github.io/assets/demo-qcow2-iso.qcow2
+plyfs inspect --allow-remote https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2
 
 # 3. 按需直挂远程 HTTP(S) ZIP（稀疏缓存 + CoW），或本地直挂 QCOW2 第 1 分区
 $zipUrl = Read-Host "HTTP(S) ZIP URL"
 plyfs mount $zipUrl C:\mnt\zip --cow C:\mnt\cow --http-cache sparse
-irm https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
+irm https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -OutFile demo.qcow2
 plyfs mount -d demo.qcow2#part=1 C:\mnt\demo</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
         </div>
         <div class="os-pane" data-os-pane="linux">
           <div class="cmd-box">
-            <pre data-en><code># 1. Install PlyFS v0.5.9 (auto-selects glibc or zero-.so static musl)
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-en><code># 1. Install PlyFS v0.7.2 (auto-selects glibc or zero-.so static musl)
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. Download 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample, inspect &amp; mount without sudo
-curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
+curl -fsSL https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 plyfs mount /tmp/demo.qcow2 /tmp/plyfs-demo &amp;&amp; ls -la /tmp/plyfs-demo</code></pre>
-            <pre data-zh><code># 1. 一键安装 PlyFS v0.5.9（自动选择 glibc 或全静态 musl 构建）
-curl -fsSL https://plyfs.github.io/install.sh | sh
+            <pre data-zh><code># 1. 一键安装 PlyFS v0.7.2（自动选择 glibc 或全静态 musl 构建）
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. 下载 14 KB 复合示例镜像、免 sudo 探测并挂载读取 /HELLO.TXT
-curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
+curl -fsSL https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT
 plyfs mount /tmp/demo.qcow2 /tmp/plyfs-demo &amp;&amp; ls -la /tmp/plyfs-demo</code></pre>
@@ -278,20 +278,20 @@ plyfs mount /tmp/demo.qcow2 /tmp/plyfs-demo &amp;&amp; ls -la /tmp/plyfs-demo</c
         <div class="os-pane" data-os-pane="mac">
           <div class="cmd-box">
             <pre data-en><code># 1. Install Universal (arm64 + x86_64) PlyFS zero-FUSE CLI
-curl -fsSL https://plyfs.github.io/install.sh | sh
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. Download 14 KB QCOW2 -&gt; GPT -&gt; ISO9660 sample &amp; read /HELLO.TXT without macFUSE
-curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
+curl -fsSL https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT</code></pre>
             <pre data-zh><code># 1. 一键安装 Universal 通用版 PlyFS 免 FUSE 工具链
-curl -fsSL https://plyfs.github.io/install.sh | sh
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 
 # 2. 下载 14 KB 示例镜像并免 macFUSE 直接浏览与读取 /HELLO.TXT
-curl -fsSL https://plyfs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
+curl -fsSL https://ply-labs.github.io/assets/demo-qcow2-iso.qcow2 -o /tmp/demo.qcow2
 plyfs inspect /tmp/demo.qcow2
 plyfs ls /tmp/demo.qcow2 /
 plyfs cat /tmp/demo.qcow2 /HELLO.TXT</code></pre>
@@ -301,22 +301,22 @@ plyfs cat /tmp/demo.qcow2 /HELLO.TXT</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>Download v0.5.9 for Windows (.exe)</span>
-          <span data-zh>一键下载 Windows v0.5.9 安装包 (.exe)</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>Download v0.7.2 for Windows (.exe)</span>
+          <span data-zh>一键下载 Windows v0.7.2 安装包 (.exe)</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>All v0.5.9 Assets &amp; SHA-256</span>
+        <a class="btn" href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>All v0.7.2 Assets &amp; SHA-256</span>
           <span data-zh>全部版本与校验和</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/6">
+        <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/6">
           <span data-en>Archive &amp; Disk Image Discussions</span>
           <span data-zh>参与镜像与归档直挂讨论</span>
         </a>
       </div>
       <p class="muted" style="margin:12px 0 0; font-size:0.86rem;">
-        <span data-en>Offline or terminal blocked from <code>plyfs.github.io</code>? Download <code>plyfs-setup-0.5.9-x64.exe</code>, portable <code>.zip</code>, or Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> directly in your browser from <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">GitHub Releases</a>. Linux / macOS shell installer: <code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
-        <span data-zh>如国内终端无法直连 <code>plyfs.github.io</code> 或需离线安装，请直接通过浏览器打开 <a href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">GitHub Releases</a> 下载 <code>plyfs-setup-0.5.9-x64.exe</code> 安装向导、便携版 <code>.zip</code> 或 Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> 离线包。Linux / macOS 一键脚本：<code>curl -fsSL https://plyfs.github.io/install.sh | sh</code></span>
+        <span data-en>Offline or terminal blocked from <code>plyfs.github.io</code>? Download <code>plyfs-setup-0.7.2-x64.exe</code>, portable <code>.zip</code>, or Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> directly in your browser from <a href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">GitHub Releases</a>. Linux / macOS shell installer: <code>curl -fsSL https://ply-labs.github.io/install.sh | sh</code></span>
+        <span data-zh>如国内终端无法直连 <code>plyfs.github.io</code> 或需离线安装，请直接通过浏览器打开 <a href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">GitHub Releases</a> 下载 <code>plyfs-setup-0.7.2-x64.exe</code> 安装向导、便携版 <code>.zip</code> 或 Linux <code>.deb</code> / <code>.rpm</code> / <code>.apk</code> 离线包。Linux / macOS 一键脚本：<code>curl -fsSL https://ply-labs.github.io/install.sh | sh</code></span>
       </p>
     </section>
 
@@ -412,8 +412,8 @@ plyfs mount demo-qcow2-iso.qcow2#part=1 C:\mnt\demo --direct
           <span data-zh><strong>喜欢这种免解压直挂体验？</strong>欢迎去 GitHub 点个 Star，支持纯 MIT 自研解析器生态持续迭代。</span>
         </p>
         <div class="star-actions">
-          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
-          <a class="btn" href="https://github.com/plyfs/plyfs/discussions/6" target="_blank" rel="noopener"><span data-en>Request a Format</span><span data-zh>许愿新格式</span></a>
+          <a class="btn-star" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
+          <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/6" target="_blank" rel="noopener"><span data-en>Request a Format</span><span data-zh>许愿新格式</span></a>
         </div>
       </div>
     </section>
@@ -429,7 +429,7 @@ plyfs mount demo-qcow2-iso.qcow2#part=1 C:\mnt\demo --direct
         <a href="../sshfs/">SSHFS</a>
         <a href="../agents/">AI Agents</a>
         <a href="../windows-fuse/">FUSE SDK</a>
-        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <a href="https://github.com/ply-labs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>

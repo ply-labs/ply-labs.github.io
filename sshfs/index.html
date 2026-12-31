@@ -7,17 +7,17 @@
   <meta name="description" content="Available in PlyFS v0.5: mount sftp://user@host/path or user@host:/path onto X: on Windows with WinFsp 2.2 / Dokany 2 or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
   <meta name="keywords" content="sshfs-win alternative, windows sshfs, sftp mount windows, winfsp sftp, projfs sftp, open-ssh 9.2 sshfs, plyfs">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-  <link rel="canonical" href="https://plyfs.github.io/sshfs/">
+  <link rel="canonical" href="https://ply-labs.github.io/sshfs/">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://plyfs.github.io/sshfs/">
+  <meta property="og:url" content="https://ply-labs.github.io/sshfs/">
   <meta property="og:title" content="PlyFS SSHFS — Modern SFTP Mounting on Windows (v0.5)">
   <meta property="og:description" content="Available in PlyFS v0.5: mount sftp://user@host/path or user@host:/path onto X: on Windows with WinFsp 2.2 / Dokany 2 or driverless ProjFS auto-drive, powered by modern libssh2 and local caching.">
-  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta property="og:image" content="https://ply-labs.github.io/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PlyFS — Mount more. Extract less.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta name="twitter:image" content="https://ply-labs.github.io/assets/og-card.png">
   <style>
     :root {
       --bg: #0d1117;
@@ -178,7 +178,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.9</span>
+        <span class="nav-ver">v0.7.2</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -189,7 +189,7 @@
         <a href="../agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
         <a href="../windows-fuse/"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
         <span class="nav-actions">
-          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <a class="gh-nav" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
           <button class="lang-btn" id="langBtn" type="button">中文</button>
         </span>
       </nav>
@@ -198,7 +198,7 @@
 
   <main class="wrap">
     <section class="hero">
-      <span class="status-tag">Ready in v0.5.9</span>
+      <span class="status-tag">Ready in v0.7.2</span>
       <h1>
         <span data-en>Modern SSHFS for Windows (sftp:// &amp; plyfs-sshfs)</span>
         <span data-zh>Windows 现代 SSHFS（sftp:// 与 plyfs-sshfs）</span>
@@ -221,7 +221,7 @@
         <div class="os-pane active" data-os-pane="win">
           <div class="cmd-box">
             <pre data-en><code># 1. Install PlyFS (Full Desktop with WinFsp 2.2, or use install.ps1 for driverless ProjFS)
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. Mount remote SFTP directory onto drive X: (read-only by default; Ctrl+C to unmount)
 plyfs sshfs user@host:/var/www X:
@@ -230,7 +230,7 @@ plyfs sshfs user@host:/var/www X:
 plyfs sshfs --rw user@host:/var/www X:
 plyfs sshfs -f projfs user@host:/var/www X:</code></pre>
             <pre data-zh><code># 1. 一键安装 PlyFS（完整桌面版含 WinFsp 2.2；只需免驱只读可用 install.ps1）
-curl.exe -fLO https://github.com/plyfs/plyfs/releases/download/v0.5.9/plyfs-setup-0.5.9-x64.exe &amp;&amp; .\plyfs-setup-0.5.9-x64.exe
+curl.exe -fLO https://github.com/ply-labs/plyfs/releases/download/v0.7.2/plyfs-setup-0.7.2-x64.exe &amp;&amp; .\plyfs-setup-0.7.2-x64.exe
 
 # 2. 将远程 SFTP 目录直接挂为 X: 盘（默认安全只读，按 Ctrl+C 干净卸载）
 plyfs sshfs user@host:/var/www X:
@@ -245,12 +245,12 @@ plyfs sshfs -f projfs user@host:/var/www X:</code></pre>
           <div class="cmd-box">
             <pre data-en><code># plyfs sshfs is built specifically to replace unmaintained sshfs-win on Windows.
 # On Linux, use your distro's native sshfs, and install stable PlyFS for image inspection:
-curl -fsSL https://plyfs.github.io/install.sh | sh
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 plyfs doctor</code></pre>
             <pre data-zh><code># plyfs sshfs 专为替代 Windows 上停更多年的 sshfs-win 而打造。
 # Linux 可直接使用发行版自带的 sshfs，同时安装稳定版 PlyFS 以探测镜像：
-curl -fsSL https://plyfs.github.io/install.sh | sh
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 plyfs doctor</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
@@ -260,12 +260,12 @@ plyfs doctor</code></pre>
           <div class="cmd-box">
             <pre data-en><code># plyfs sshfs targets Windows (modern replacement for sshfs-win).
 # On macOS 13+, install stable PlyFS for zero-FUSE image inspection:
-curl -fsSL https://plyfs.github.io/install.sh | sh
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 plyfs doctor</code></pre>
             <pre data-zh><code># plyfs sshfs 面向 Windows 平台（替代停更的 sshfs-win）。
 # macOS 13+ 可安装稳定版 PlyFS，使用免 FUSE 镜像工具链：
-curl -fsSL https://plyfs.github.io/install.sh | sh
+curl -fsSL https://ply-labs.github.io/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 plyfs doctor</code></pre>
             <button class="copy-btn" type="button" data-copy>Copy</button>
@@ -274,15 +274,15 @@ plyfs doctor</code></pre>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" data-direct-dl href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>Download v0.5.9 for Windows (.exe)</span>
-          <span data-zh>一键下载 Windows v0.5.9 安装包 (.exe)</span>
+        <a class="btn primary" data-direct-dl href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>Download v0.7.2 for Windows (.exe)</span>
+          <span data-zh>一键下载 Windows v0.7.2 安装包 (.exe)</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>All v0.5.9 Assets &amp; SHA-256</span>
+        <a class="btn" href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>All v0.7.2 Assets &amp; SHA-256</span>
           <span data-zh>全部版本与校验和</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/3">
+        <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/3">
           <span data-en>Feedback &amp; Writable SFTP Discussions</span>
           <span data-zh>反馈与可写 SFTP（--rw）讨论</span>
         </a>
@@ -362,8 +362,8 @@ plyfs doctor</code></pre>
         </div>
       </div>
       <div class="notice">
-        <span data-en><strong>Status boundary:</strong> Read-only <code>sftp://</code> (default, MIT + Full-GPL) and opt-in writable <code>--rw</code> SFTP (WinFsp 2.2 / Dokany 2 in Full-GPL or plugin pack) are available today in <strong>v0.5.9</strong>.</span>
-        <span data-zh><strong>成熟度声明：</strong>默认只读 <code>sftp://</code>（MIT 纯净版与 Full-GPL 版均支持）与显式可写 <code>--rw</code>（需 WinFsp 2.2 / Dokany 2）已在 <strong>v0.5.9</strong> 正式交付。</span>
+        <span data-en><strong>Status boundary:</strong> Read-only <code>sftp://</code> (default, MIT + Full-GPL) and opt-in writable <code>--rw</code> SFTP (WinFsp 2.2 / Dokany 2 in Full-GPL or plugin pack) are available today in <strong>v0.7.2</strong>.</span>
+        <span data-zh><strong>成熟度声明：</strong>默认只读 <code>sftp://</code>（MIT 纯净版与 Full-GPL 版均支持）与显式可写 <code>--rw</code>（需 WinFsp 2.2 / Dokany 2）已在 <strong>v0.7.2</strong> 正式交付。</span>
       </div>
       <div class="star-banner">
         <p>
@@ -371,8 +371,8 @@ plyfs doctor</code></pre>
           <span data-zh><strong>终于告别停更报错的 sshfs-win？</strong>欢迎去 GitHub 点个 Star，让更多被 OpenSSH 9.2+ 折磨的开发者看到它。</span>
         </p>
         <div class="star-actions">
-          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
-          <a class="btn" href="https://github.com/plyfs/plyfs/discussions/3" target="_blank" rel="noopener"><span data-en>SSHFS Feedback</span><span data-zh>SSHFS 反馈</span></a>
+          <a class="btn-star" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
+          <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/3" target="_blank" rel="noopener"><span data-en>SSHFS Feedback</span><span data-zh>SSHFS 反馈</span></a>
         </div>
       </div>
     </section>
@@ -380,7 +380,7 @@ plyfs doctor</code></pre>
 
   <footer>
     <div class="wrap footer-row">
-      <div>PlyFS Contributors | v0.5.9</div>
+      <div>PlyFS Contributors | v0.7.2</div>
       <div class="footer-links">
         <a href="../">Home</a>
         <a href="../gaming/">Gaming</a>
@@ -388,7 +388,7 @@ plyfs doctor</code></pre>
         <a href="../agents/">AI Agents</a>
         <a href="../windows-fuse/">FUSE SDK</a>
         <a href="../archive-mount/">Archive Mount</a>
-        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <a href="https://github.com/ply-labs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>

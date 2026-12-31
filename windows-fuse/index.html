@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cross-Platform FUSE3 &amp; VFS SDK (Windows / Linux / macOS) — PlyFS v0.5</title>
   <meta name="description" content="Write one standard C99 fuse_operations, drop-in FUSE3/FUSE2 HL+LL, C++17 PosixFsOps, or Python SimpleFS filesystem with zero #ifdef _WIN32. Compile across Windows (WinFsp 2.2 / Dokany 2 / ProjFS), Linux FUSE3, and macOS Universal (loopback NFSv3) under a pure-MIT core.">
-  <link rel="canonical" href="https://plyfs.github.io/windows-fuse/">
+  <link rel="canonical" href="https://ply-labs.github.io/windows-fuse/">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://plyfs.github.io/windows-fuse/">
+  <meta property="og:url" content="https://ply-labs.github.io/windows-fuse/">
   <meta property="og:title" content="PlyFS v0.5 Cross-Platform FUSE3, C11 &amp; Python VFS SDK">
   <meta property="og:description" content="Pure-MIT cross-platform FUSE3/FUSE2 drop-in, C11 VFS/Mount ABI, C++17 PosixFsOps, loopback NFSv3 &amp; Python SDK across Windows, Linux &amp; macOS.">
-  <meta property="og:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta property="og:image" content="https://ply-labs.github.io/assets/og-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="PlyFS — Mount more. Extract less.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://plyfs.github.io/assets/og-card.png">
+  <meta name="twitter:image" content="https://ply-labs.github.io/assets/og-card.png">
   <link rel="icon" type="image/svg+xml" href="../favicon.svg">
   <style>
     :root {
@@ -143,7 +143,7 @@
           <img class="brand-icon" src="../favicon.svg" alt="PlyFS logo" width="22" height="22">
           <span>PlyFS</span>
         </a>
-        <span class="nav-ver">v0.5.9</span>
+        <span class="nav-ver">v0.7.2</span>
       </div>
       <nav class="nav-links">
         <a href="../"><span data-en>Home</span><span data-zh>首页</span></a>
@@ -154,7 +154,7 @@
         <a href="../agents/"><span data-en>AI Agents</span><span data-zh>AI 沙盒</span></a>
         <a href="../windows-fuse/" aria-current="page"><span data-en>FUSE SDK</span><span data-zh>FUSE SDK</span></a>
         <span class="nav-actions">
-          <a class="gh-nav" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
+          <a class="gh-nav" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>GitHub</span></a>
           <button class="lang-btn" id="langBtn" type="button">中文</button>
         </span>
       </nav>
@@ -163,8 +163,8 @@
 
   <main class="wrap">
     <div class="notice" role="note">
-      <span data-en><strong>PlyFS v0.5.9 SDK:</strong> Drop-in C99 FUSE3/FUSE2 (high-level + low-level), unified UTF-8 C11 VFS/Mount ABI, Python <code>SimpleFS</code>/<code>fusepy</code>, and zero-kext macOS loopback NFSv3 are all live and CI-verified across Windows, Linux &amp; macOS.</span>
-      <span data-zh><strong>PlyFS v0.5.9 SDK：</strong>Drop-in C99 FUSE3/FUSE2（HL + LL）、统一 UTF-8 C11 VFS/Mount ABI、Python <code>SimpleFS</code>/<code>fusepy</code> 及 macOS 免内核扩展 loopback NFSv3 均已落地并通过三端 CI 验证。</span>
+      <span data-en><strong>PlyFS v0.7.2 SDK:</strong> Drop-in C99 FUSE3/FUSE2 (high-level + low-level), unified UTF-8 C11 VFS/Mount ABI, Python <code>SimpleFS</code>/<code>fusepy</code>, and zero-kext macOS loopback NFSv3 are all live and CI-verified across Windows, Linux &amp; macOS.</span>
+      <span data-zh><strong>PlyFS v0.7.2 SDK：</strong>Drop-in C99 FUSE3/FUSE2（HL + LL）、统一 UTF-8 C11 VFS/Mount ABI、Python <code>SimpleFS</code>/<code>fusepy</code> 及 macOS 免内核扩展 loopback NFSv3 均已落地并通过三端 CI 验证。</span>
     </div>
     <section class="hero">
       <span class="status-tag">
@@ -281,8 +281,8 @@ static const fuse_operations kHelloOps = {
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
           <p class="muted" style="margin:4px 0 0; font-size:0.86rem;">
-            <span data-en>Full CI-verified pure-C99 Linux FUSE3 port (486 lines, 0 Windows macros, supports <code>getattr</code>/<code>readdir</code>/<code>readlink</code>/<code>statfs</code>): <a href="https://github.com/plyfs/plyfs/blob/main/examples/fuse-tarfs-port/tarfs_fuse.c" target="_blank" rel="noopener"><code>examples/fuse-tarfs-port/tarfs_fuse.c</code></a>. Single-threaded C FUSE filesystems can enable <code>opts.serialize_calls = true</code> for built-in lock protection.</span>
-            <span data-zh>仓库内已附带 CI 端到端验通的 486 行纯 C99 FUSE3 真实移植案例（完整 <code>ustar</code> TAR 解析，零 Windows 宏）：<a href="https://github.com/plyfs/plyfs/blob/main/examples/fuse-tarfs-port/tarfs_fuse.c" target="_blank" rel="noopener"><code>examples/fuse-tarfs-port/tarfs_fuse.c</code></a>。单线程老 FUSE 代码可直接开启 <code>opts.serialize_calls = true</code> 获得内置递归锁保护。</span>
+            <span data-en>Full CI-verified pure-C99 Linux FUSE3 port (486 lines, 0 Windows macros, supports <code>getattr</code>/<code>readdir</code>/<code>readlink</code>/<code>statfs</code>): <a href="https://github.com/ply-labs/plyfs/blob/main/examples/fuse-tarfs-port/tarfs_fuse.c" target="_blank" rel="noopener"><code>examples/fuse-tarfs-port/tarfs_fuse.c</code></a>. Single-threaded C FUSE filesystems can enable <code>opts.serialize_calls = true</code> for built-in lock protection.</span>
+            <span data-zh>仓库内已附带 CI 端到端验通的 486 行纯 C99 FUSE3 真实移植案例（完整 <code>ustar</code> TAR 解析，零 Windows 宏）：<a href="https://github.com/ply-labs/plyfs/blob/main/examples/fuse-tarfs-port/tarfs_fuse.c" target="_blank" rel="noopener"><code>examples/fuse-tarfs-port/tarfs_fuse.c</code></a>。单线程老 FUSE 代码可直接开启 <code>opts.serialize_calls = true</code> 获得内置递归锁保护。</span>
           </p>
         </div>
 
@@ -351,8 +351,8 @@ public:
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
           <p class="muted" style="margin:4px 0 0; font-size:0.86rem;">
-            <span data-en>Link with two lines of CMake: <code>find_package(plyfs REQUIRED CONFIG)</code> + <code>target_link_libraries(app PRIVATE plyfs::plyfs)</code>. Full sample: <a href="https://github.com/plyfs/plyfs/blob/main/examples/custom-fs-plugin/minimal_fs_plugin.cpp" target="_blank" rel="noopener"><code>examples/custom-fs-plugin/minimal_fs_plugin.cpp</code></a>.</span>
-            <span data-zh>两行 CMake 即可接入：<code>find_package(plyfs REQUIRED CONFIG)</code> + <code>target_link_libraries(app PRIVATE plyfs::plyfs)</code>。完整可编译示例见 <a href="https://github.com/plyfs/plyfs/blob/main/examples/custom-fs-plugin/minimal_fs_plugin.cpp" target="_blank" rel="noopener"><code>examples/custom-fs-plugin/minimal_fs_plugin.cpp</code></a>。</span>
+            <span data-en>Link with two lines of CMake: <code>find_package(plyfs REQUIRED CONFIG)</code> + <code>target_link_libraries(app PRIVATE plyfs::plyfs)</code>. Full sample: <a href="https://github.com/ply-labs/plyfs/blob/main/examples/custom-fs-plugin/minimal_fs_plugin.cpp" target="_blank" rel="noopener"><code>examples/custom-fs-plugin/minimal_fs_plugin.cpp</code></a>.</span>
+            <span data-zh>两行 CMake 即可接入：<code>find_package(plyfs REQUIRED CONFIG)</code> + <code>target_link_libraries(app PRIVATE plyfs::plyfs)</code>。完整可编译示例见 <a href="https://github.com/ply-labs/plyfs/blob/main/examples/custom-fs-plugin/minimal_fs_plugin.cpp" target="_blank" rel="noopener"><code>examples/custom-fs-plugin/minimal_fs_plugin.cpp</code></a>。</span>
           </p>
         </div>
 
@@ -387,22 +387,22 @@ int main(void) {
             <button class="copy-btn" type="button" data-copy>Copy</button>
           </div>
           <p class="muted" style="margin:4px 0 0; font-size:0.86rem;">
-            <span data-en>Shipped in PlyFS v0.5 SDK. Use <code>find_package(plyfs-sdk REQUIRED CONFIG)</code> and link against <code>plyfs::sdk</code> (or <code>pkg-config --cflags --libs fuse3</code> for drop-in FUSE3 consumers). Replace the image and target with paths on your system; the handle remains mounted until <code>plyfs_unmount</code>. See the <a href="https://github.com/plyfs/plyfs">PlyFS repository</a> for SDK sources.</span>
-            <span data-zh>已内置于 PlyFS v0.5 SDK。使用 <code>find_package(plyfs-sdk REQUIRED CONFIG)</code> 并链接 <code>plyfs::sdk</code>（Drop-in FUSE3 项目也可直接用 <code>pkg-config --cflags --libs fuse3</code>）。将镜像和挂载目标替换成本机路径，句柄保持挂载直至调用 <code>plyfs_unmount</code>。SDK 源码见 <a href="https://github.com/plyfs/plyfs">PlyFS 仓库</a>。</span>
+            <span data-en>Shipped in PlyFS v0.5 SDK. Use <code>find_package(plyfs-sdk REQUIRED CONFIG)</code> and link against <code>plyfs::sdk</code> (or <code>pkg-config --cflags --libs fuse3</code> for drop-in FUSE3 consumers). Replace the image and target with paths on your system; the handle remains mounted until <code>plyfs_unmount</code>. See the <a href="https://github.com/ply-labs/plyfs">PlyFS repository</a> for SDK sources.</span>
+            <span data-zh>已内置于 PlyFS v0.5 SDK。使用 <code>find_package(plyfs-sdk REQUIRED CONFIG)</code> 并链接 <code>plyfs::sdk</code>（Drop-in FUSE3 项目也可直接用 <code>pkg-config --cflags --libs fuse3</code>）。将镜像和挂载目标替换成本机路径，句柄保持挂载直至调用 <code>plyfs_unmount</code>。SDK 源码见 <a href="https://github.com/ply-labs/plyfs">PlyFS 仓库</a>。</span>
           </p>
         </div>
       </div>
 
       <div class="cta-row">
-        <a class="btn primary" href="https://github.com/plyfs/plyfs/releases/tag/v0.5.9">
-          <span data-en>Download v0.5.9 SDK &amp; Binaries</span>
-          <span data-zh>下载 v0.5.9 SDK 与发行包</span>
+        <a class="btn primary" href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">
+          <span data-en>Download v0.7.2 SDK &amp; Binaries</span>
+          <span data-zh>下载 v0.7.2 SDK 与发行包</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/tree/main/examples/fuse3-dropin" target="_blank" rel="noopener">
+        <a class="btn" href="https://github.com/ply-labs/plyfs/tree/main/examples/fuse3-dropin" target="_blank" rel="noopener">
           <span data-en>View Drop-In FUSE3 Example</span>
           <span data-zh>查看 Drop-In FUSE3 示例</span>
         </a>
-        <a class="btn" href="https://github.com/plyfs/plyfs/discussions/2" target="_blank" rel="noopener">
+        <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/2" target="_blank" rel="noopener">
           <span data-en>SDK &amp; Python Discussions</span>
           <span data-zh>参与 SDK / Python 绑定讨论</span>
         </a>
@@ -470,7 +470,7 @@ int main(void) {
           <thead>
             <tr>
               <th><span data-en>Platform</span><span data-zh>平台</span></th>
-              <th><span data-en>Status (v0.5.9)</span><span data-zh>v0.5.9 现状</span></th>
+              <th><span data-en>Status (v0.7.2)</span><span data-zh>v0.7.2 现状</span></th>
               <th><span data-en>Frontends &amp; Packaging</span><span data-zh>挂载前端与交付形态</span></th>
             </tr>
           </thead>
@@ -530,8 +530,8 @@ int main(void) {
 
     <section>
       <span class="status-tag">
-        <span data-en>Shipped in v0.5.9 — Python SDK, Drop-In FUSE3/FUSE2 (Experimental for external FS) &amp; Read-Only Loopback NFSv3</span>
-        <span data-zh>v0.5.9 已内置 — Python SDK、Drop-In FUSE3/FUSE2（外部 FS 直编为实验性）与只读 Loopback NFSv3</span>
+        <span data-en>Shipped in v0.7.2 — Python SDK, Drop-In FUSE3/FUSE2 (Experimental for external FS) &amp; Read-Only Loopback NFSv3</span>
+        <span data-zh>v0.7.2 已内置 — Python SDK、Drop-In FUSE3/FUSE2（外部 FS 直编为实验性）与只读 Loopback NFSv3</span>
       </span>
       <h2 style="margin-top:10px;">
         <span data-en>Python Bindings, Unified C11 ABI &amp; Drop-In FUSE3/FUSE2</span>
@@ -539,7 +539,7 @@ int main(void) {
       </h2>
       <div class="grid-2">
         <div class="card">
-          <p class="muted"><span data-en>Install locally from the repository via <code>pip install ./bindings/python</code> (zero C compiler required; alongside PlyFS v0.5.9 SDK library).</span><span data-zh>可通过仓库本地安装 <code>pip install ./bindings/python</code>（免 C 编译器，配合 PlyFS v0.5.9 SDK 动态库使用）。</span></p>
+          <p class="muted"><span data-en>Install locally from the repository via <code>pip install ./bindings/python</code> (zero C compiler required; alongside PlyFS v0.7.2 SDK library).</span><span data-zh>可通过仓库本地安装 <code>pip install ./bindings/python</code>（免 C 编译器，配合 PlyFS v0.7.2 SDK 动态库使用）。</span></p>
           <h3><span data-en><code>bindings/python</code> — Python Custom FS &amp; 28+ Format Reader</span><span data-zh><code>bindings/python</code> — 10 行 Python 自定义跨平台磁盘</span></h3>
           <p class="muted" style="margin:0 0 12px; font-size:0.9rem;">
             <span data-en>Works across Windows (WinFsp / Dokan / ProjFS), Linux (FUSE3), and macOS: zero-compiler <code>ctypes</code> package exposing <code>plyfs.open()</code> (read 28+ formats &amp; remote HTTP ZIPs without drivers), <code>plyfs.mount()</code>, <code>plyfs.SimpleFS</code>, and a <code>fusepy</code> compatibility layer over the unified UTF-8 C11 ABI (<code>plyfs_vfs_c.h</code>).</span>
@@ -599,8 +599,8 @@ target_link_libraries(my_vfs_plugin PRIVATE plyfs::plyfs)</code></pre>
           <span data-zh><strong>正在用 PlyFS v0.5 构建跨平台虚拟文件系统？</strong>欢迎去 GitHub 点个 Star，并在 Discussions 分享你的场景。</span>
         </p>
         <div class="star-actions">
-          <a class="btn-star" href="https://github.com/plyfs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
-          <a class="btn" href="https://github.com/plyfs/plyfs/discussions/2" target="_blank" rel="noopener"><span data-en>Vote on SDK Features</span><span data-zh>为 SDK 特性投票</span></a>
+          <a class="btn-star" href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener"><span data-en>&#9733; Star on GitHub</span><span data-zh>&#9733; 去 GitHub 点个 Star</span></a>
+          <a class="btn" href="https://github.com/ply-labs/plyfs/discussions/2" target="_blank" rel="noopener"><span data-en>Vote on SDK Features</span><span data-zh>为 SDK 特性投票</span></a>
         </div>
       </div>
     </section>
@@ -616,7 +616,7 @@ target_link_libraries(my_vfs_plugin PRIVATE plyfs::plyfs)</code></pre>
         <a href="../android/">Android</a>
         <a href="../sshfs/">SSHFS</a>
         <a href="../agents/">AI Agents</a>
-        <a href="https://github.com/plyfs/plyfs">GitHub</a>
+        <a href="https://github.com/ply-labs/plyfs">GitHub</a>
       </div>
     </div>
   </footer>
