@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "edition": "full-gpl",
+  "channel": "beta",
+  "version": "0.7.0-r1",
+  "published_at": "2026-12-31T01:03:41Z",
+  "min_upgrade_from": "0.5.0",
+  "release_notes_url": "https://github.com/ply-labs/plyfs/releases/tag/v0.7.0-r1",
+  "requires_driver_upgrade": false,
+  "assets": {
+    "windows-x64": {
+      "filename": "plyfs-setup-0.7.0-r1-x64.exe",
+      "url": "https://github.com/ply-labs/plyfs/releases/download/v0.7.0-r1/plyfs-setup-0.7.0-r1-x64.exe",
+      "sha256": "533261127782c914f13bc4c4b8bdea17c12555b6319e6ad94db46e3bb31ae71b",
+      "size": 9592298
+    }
+  }
+}
