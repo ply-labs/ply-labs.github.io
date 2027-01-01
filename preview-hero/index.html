@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PlyFS v0.7.2 — 免解压，秒挂一切（任务视图切屏预览 v5）</title>
+  <title>PlyFS — 免解压，秒挂一切（无边界可拖拽桌面预览 v6）</title>
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <style>
@@ -12,7 +12,7 @@
       --bg-elev: #0c0d12;
       --line: rgba(255, 255, 255, 0.08);
       --line-strong: rgba(255, 255, 255, 0.16);
-      --guide: rgba(234, 88, 12, 0.22);
+      --guide: rgba(234, 88, 12, 0.2);
       --text: #f3f1ec;
       --text-muted: #9a9da8;
       --text-dim: #666a76;
@@ -31,426 +31,361 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
-    body {
-      background:
-        radial-gradient(ellipse 70% 40% at 50% 0%, rgba(56, 189, 248, 0.07), transparent 65%),
-        var(--bg);
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
+    body { background: var(--bg); min-height: 100vh; overflow-x: hidden; }
 
+    /* Architectural Rails */
     .rail-left, .rail-right {
-      position: fixed; top: 0; bottom: 0; width: 26px; pointer-events: none; z-index: 1;
-      background-image: repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(255,255,255,0.03) 5px, rgba(255,255,255,0.03) 6px);
+      position: fixed; top: 0; bottom: 0; width: 24px; pointer-events: none; z-index: 2;
+      background-image: repeating-linear-gradient(-45deg, transparent, transparent 5px, rgba(255,255,255,0.028) 5px, rgba(255,255,255,0.028) 6px);
     }
     .rail-left { left: max(0px, calc(50% - 620px)); border-right: 1px solid var(--guide); }
     .rail-right { right: max(0px, calc(50% - 620px)); border-left: 1px solid var(--guide); }
     @media (max-width: 1240px) { .rail-left, .rail-right { display: none; } }
 
-    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 2; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; position: relative; }
 
+    /* Top Nav — ALWAYS stays on top, never covered */
     header {
       border-bottom: 1px solid var(--guide);
-      backdrop-filter: blur(12px);
-      background: rgba(5, 5, 7, 0.82);
-      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 5, 7, 0.86);
+      position: sticky; top: 0; z-index: 80;
     }
-    .nav { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .nav { height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 15px; }
     .brand-org { color: var(--text-dim); font-weight: 400; font-size: 13px; }
-    .nav-right { display: flex; align-items: center; gap: 18px; font-size: 13px; }
+    .nav-center { display: flex; align-items: center; gap: 8px; }
+    .nav-right { display: flex; align-items: center; gap: 16px; font-size: 13px; }
     .nav-right a { color: var(--text-muted); text-decoration: none; transition: color 0.15s; }
     .nav-right a:hover { color: var(--text); }
 
-    .hero { padding: 48px 0 26px; text-align: center; }
+    .os-switch {
+      display: inline-flex; background: rgba(255,255,255,0.04); border: 1px solid var(--line);
+      border-radius: 999px; padding: 2px; gap: 2px;
+    }
+    .os-pill {
+      background: transparent; border: none; color: var(--text-muted); font-size: 11px;
+      padding: 3px 9px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+    }
+    .os-pill:hover { color: var(--text); }
+    .os-pill.active { background: rgba(255,255,255,0.14); color: #fff; font-weight: 500; }
+    .nav-ctrl-btn {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--text-muted);
+      font-size: 11px; padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
+    }
+    .nav-ctrl-btn:hover { color: var(--text); border-color: var(--line-strong); }
+    .nav-ctrl-btn.playing { border-color: rgba(52,211,153,0.5); color: #6ee7b7; background: rgba(52,211,153,0.1); }
+    @media (max-width: 780px) { .nav-center { display: none; } }
+
+    /* ============================================================
+       BORDERLESS FULL-HERO OS DESKTOP (No inner box! Webpage IS the desktop!)
+       ============================================================ */
+    .hero-desktop {
+      position: relative;
+      min-height: max(760px, calc(100vh - 54px));
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid var(--line);
+      user-select: none;
+      transition: background 0.5s ease;
+    }
+    .hero-desktop[data-os="win"] {
+      background:
+        radial-gradient(ellipse 62% 55% at 50% 62%, rgba(37, 99, 235, 0.24), transparent 68%),
+        radial-gradient(ellipse 46% 48% at 74% 38%, rgba(14, 165, 233, 0.16), transparent 64%),
+        radial-gradient(ellipse 44% 48% at 24% 70%, rgba(99, 102, 241, 0.16), transparent 64%),
+        linear-gradient(180deg, #070911 0%, #0b1324 56%, #070b15 100%);
+    }
+    .hero-desktop[data-os="mac"] {
+      background:
+        radial-gradient(ellipse 62% 54% at 28% 36%, rgba(236, 72, 153, 0.16), transparent 64%),
+        radial-gradient(ellipse 56% 52% at 74% 48%, rgba(56, 189, 248, 0.18), transparent 64%),
+        radial-gradient(ellipse 52% 52% at 50% 82%, rgba(99, 102, 241, 0.2), transparent 64%),
+        linear-gradient(180deg, #090814 0%, #111328 56%, #080a16 100%);
+    }
+    .hero-desktop[data-os="linux"] {
+      background:
+        radial-gradient(ellipse 58% 55% at 62% 54%, rgba(234, 88, 12, 0.16), transparent 64%),
+        radial-gradient(ellipse 50% 52% at 30% 64%, rgba(14, 165, 233, 0.15), transparent 64%),
+        linear-gradient(180deg, #09080e 0%, #13111c 56%, #08090f 100%);
+    }
+    .hero-desktop::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 32px 32px; opacity: 0.45;
+    }
+
+    /* macOS / Linux Top OS Menu Bar inside Hero Desktop */
+    .os-topbar {
+      position: absolute; top: 0; left: 0; right: 0; height: 28px; z-index: 30;
+      background: rgba(10, 13, 22, 0.72); backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: none; align-items: center; justify-content: space-between;
+      padding: 0 18px; font-size: 11.5px; color: #e2e8f0;
+    }
+    .hero-desktop[data-os="mac"] .os-topbar,
+    .hero-desktop[data-os="linux"] .os-topbar { display: flex; }
+    .topbar-left { display: flex; align-items: center; gap: 14px; font-weight: 500; }
+    .topbar-dim { color: #94a3b8; font-weight: 400; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 11px; color: #cbd5e1; }
+
+    /* Hero Typography & CTA — Part of the Desktop Wallpaper Layer (z-index: 5, windows can be dragged OVER it!) */
+    .hero-copy-layer {
+      position: relative;
+      z-index: 5;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 36px 20px 14px;
+      text-align: center;
+      transition: opacity 0.38s ease, transform 0.38s ease, filter 0.38s ease;
+    }
+    .hero-desktop[data-os="mac"] .hero-copy-layer,
+    .hero-desktop[data-os="linux"] .hero-copy-layer { padding-top: 52px; }
+
+    /* Calmly dim hero copy when Task View is open (steady anchor, never flies away!) */
+    .hero-desktop.taskview-open .hero-copy-layer {
+      opacity: 0.22;
+      transform: scale(0.97);
+      filter: blur(1.5px);
+      pointer-events: none;
+    }
+
     .ver-kicker {
-      display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px;
-      color: var(--text-muted); margin-bottom: 12px; letter-spacing: 0.04em;
+      display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px;
+      color: var(--text-muted); margin-bottom: 10px; letter-spacing: 0.04em;
     }
     .ver-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
     h1 {
-      font-family: var(--serif); font-size: clamp(36px, 5.4vw, 58px); font-weight: 600;
-      letter-spacing: -0.02em; line-height: 1.12; margin-bottom: 14px;
+      font-family: var(--serif); font-size: clamp(34px, 5vw, 54px); font-weight: 600;
+      letter-spacing: -0.02em; line-height: 1.12; margin-bottom: 10px;
     }
-    .subtitle { max-width: 670px; margin: 0 auto 22px; font-size: 15.5px; line-height: 1.7; color: var(--text-muted); }
+    .subtitle { max-width: 630px; margin: 0 auto 18px; font-size: 14.8px; line-height: 1.65; color: var(--text-muted); }
     .subtitle strong { color: var(--text); font-weight: 500; }
 
-    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .cta-row { display: flex; justify-content: center; gap: 11px; flex-wrap: wrap; margin-bottom: 8px; }
     .btn-ivory {
       display: inline-flex; align-items: center; gap: 8px; background: var(--ivory); color: var(--ivory-text);
-      text-decoration: none; font-weight: 600; font-size: 14px; padding: 10px 24px; border-radius: 999px;
+      text-decoration: none; font-weight: 600; font-size: 13.5px; padding: 9px 22px; border-radius: 999px;
       border: 1px solid var(--ivory); transition: transform 0.15s, box-shadow 0.2s;
     }
-    .btn-ivory:hover { transform: translateY(-1px); box-shadow: 0 8px 26px rgba(242,238,230,0.18); }
+    .btn-ivory:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(242,238,230,0.2); }
     .btn-ghost {
-      display: inline-flex; align-items: center; gap: 8px; background: transparent; color: var(--text);
-      font-size: 14px; padding: 10px 20px; border-radius: 999px; border: 1px solid var(--line-strong); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.03); color: var(--text);
+      font-size: 13.5px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line-strong); cursor: pointer;
     }
-    .btn-ghost:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.04); }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.07); }
+
+    .drag-hint {
+      font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-top: 4px;
+    }
 
     .install-drawer {
-      max-width: 640px; margin: 0 auto 20px; background: var(--bg-elev); border: 1px solid var(--line-strong);
-      border-radius: 12px; padding: 9px 12px; display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; font-family: var(--mono); font-size: 12px;
+      max-width: 620px; margin: 10px auto 0; background: rgba(12, 14, 22, 0.94); border: 1px solid var(--line-strong);
+      border-radius: 11px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; font-family: var(--mono); font-size: 11.8px; position: relative; z-index: 45;
     }
     .install-drawer.hidden { display: none; }
     .install-os-tabs { display: flex; gap: 4px; flex-shrink: 0; }
     .os-chip { background: transparent; border: 1px solid transparent; color: var(--text-dim); font-size: 11px; padding: 3px 8px; border-radius: 6px; cursor: pointer; }
     .os-chip.active { background: rgba(255,255,255,0.09); color: var(--text); border-color: var(--line); }
     .install-code { color: #dbeafe; overflow-x: auto; white-space: nowrap; flex: 1; text-align: left; }
-    .copy-mini { background: rgba(255,255,255,0.09); border: 1px solid var(--line); color: var(--text); font-size: 11.5px; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
-
-    /* Minimal Quiet Stage Bar (replaces bulky 4-tab web carousel pills) */
-    .stage-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      margin: 18px 0 11px;
-    }
-    .stage-left-ctrl { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .tv-trigger-btn {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.42);
-      color: #e0f2fe; font-size: 12.2px; font-weight: 500;
-      padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 0.16s;
-    }
-    .tv-trigger-btn:hover { background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.65); }
-    .stage-cur-label { font-family: var(--mono); font-size: 11.8px; color: var(--text-muted); }
-
-    .stage-right-ctrl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .os-switch {
-      display: inline-flex; background: rgba(255,255,255,0.03); border: 1px solid var(--line);
-      border-radius: 999px; padding: 2px; gap: 2px;
-    }
-    .os-pill {
-      background: transparent; border: none; color: var(--text-muted); font-size: 11.5px;
-      padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
-    }
-    .os-pill:hover { color: var(--text); }
-    .os-pill.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 500; }
-    .ctrl-btn {
-      background: rgba(255,255,255,0.04); border: 1px solid var(--line); color: var(--text-muted);
-      font-size: 11.5px; padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
-    }
-    .ctrl-btn:hover { color: var(--text); border-color: var(--line-strong); }
-    .ctrl-btn.playing { border-color: rgba(52,211,153,0.45); color: #6ee7b7; background: rgba(52,211,153,0.08); }
+    .copy-mini { background: rgba(255,255,255,0.09); border: 1px solid var(--line); color: var(--text); font-size: 11px; padding: 4px 9px; border-radius: 6px; cursor: pointer; }
 
     /* ============================================================
-       MULTI-OS VIRTUAL DESKTOP STAGE + TASK VIEW / MISSION CONTROL
+       FLOATING WINDOWS LAYER (Spans entire borderless hero!)
+       Windows default below hero copy, can be dragged freely OVER hero copy!
        ============================================================ */
-    .desktop-frame {
-      position: relative;
-      height: 568px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      overflow: hidden;
-      text-align: left;
-      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(56, 189, 248, 0.08);
-      user-select: none;
-      transition: background 0.45s ease;
+    .windows-stage {
+      position: absolute;
+      inset: 0;
+      bottom: 50px;
+      z-index: 15;
+      pointer-events: none;
+      transform-origin: center 62%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     }
-    .desktop-frame[data-os="win"] {
-      background:
-        radial-gradient(ellipse 58% 65% at 52% 46%, rgba(37, 99, 235, 0.36), transparent 65%),
-        radial-gradient(ellipse 46% 52% at 72% 35%, rgba(14, 165, 233, 0.25), transparent 60%),
-        radial-gradient(ellipse 42% 48% at 28% 68%, rgba(99, 102, 241, 0.22), transparent 60%),
-        linear-gradient(155deg, #0c1426 0%, #101d35 45%, #091120 100%);
-    }
-    .desktop-frame[data-os="mac"] {
-      background:
-        radial-gradient(ellipse 65% 58% at 28% 28%, rgba(236, 72, 153, 0.22), transparent 62%),
-        radial-gradient(ellipse 60% 60% at 74% 38%, rgba(56, 189, 248, 0.26), transparent 62%),
-        radial-gradient(ellipse 52% 55% at 50% 82%, rgba(99, 102, 241, 0.26), transparent 62%),
-        linear-gradient(160deg, #121024 0%, #171934 50%, #0d1222 100%);
-    }
-    .desktop-frame[data-os="linux"] {
-      background:
-        radial-gradient(ellipse 56% 62% at 62% 44%, rgba(234, 88, 12, 0.22), transparent 62%),
-        radial-gradient(ellipse 52% 56% at 30% 62%, rgba(14, 165, 233, 0.2), transparent 60%),
-        linear-gradient(150deg, #14121d 0%, #1b1826 48%, #0e1018 100%);
-    }
-    .desktop-frame::before {
-      content: "";
-      position: absolute; inset: 0; pointer-events: none;
-      background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
-      background-size: 28px 28px;
-      opacity: 0.4;
+    .hero-desktop.taskview-open .windows-stage {
+      transform: scale(0.76) translateY(-44px);
+      pointer-events: none;
     }
 
-    /* macOS / Linux Top Menu Bar */
-    .os-topbar {
-      position: absolute; top: 0; left: 0; right: 0; height: 28px; z-index: 36;
-      background: rgba(12, 15, 24, 0.78); backdrop-filter: blur(18px);
-      border-bottom: 1px solid rgba(255,255,255,0.09);
-      display: none; align-items: center; justify-content: space-between;
-      padding: 0 14px; font-size: 11.5px; color: #e2e8f0;
-    }
-    .desktop-frame[data-os="mac"] .os-topbar,
-    .desktop-frame[data-os="linux"] .os-topbar { display: flex; }
-    .topbar-left { display: flex; align-items: center; gap: 14px; font-weight: 500; }
-    .topbar-dim { color: #94a3b8; font-weight: 400; }
-    .topbar-right { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 11px; color: #cbd5e1; }
-
-    /* Narrative Story Pill */
+    /* Subtle floating narrative caption tucked cleanly above the main window */
     .story-pill {
       position: absolute;
-      top: 14px; left: 50%; transform: translateX(-50%);
-      z-index: 42;
-      display: inline-flex; align-items: center; gap: 9px;
+      top: 238px; left: 50%; transform: translateX(-50%);
+      z-index: 52;
+      display: inline-flex; align-items: center; gap: 8px;
       background: rgba(11, 15, 25, 0.88);
       backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 999px;
-      padding: 5px 15px;
-      font-size: 12.2px;
-      color: #e2e8f0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48);
-      white-space: nowrap;
-      max-width: calc(100% - 28px);
+      padding: 5px 14px;
+      font-size: 12px; color: #e2e8f0;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      white-space: nowrap; max-width: calc(100% - 28px);
       overflow: hidden; text-overflow: ellipsis;
+      pointer-events: none;
+      transition: top 0.35s ease, opacity 0.3s ease;
     }
-    .desktop-frame[data-os="mac"] .story-pill,
-    .desktop-frame[data-os="linux"] .story-pill { top: 36px; }
+    .hero-desktop.game-fullscreen .story-pill { top: 18px; }
     .story-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); flex-shrink: 0; }
     .story-dot.done { background: var(--green); box-shadow: 0 0 8px var(--green); }
     .story-dot.err { background: var(--red); box-shadow: 0 0 8px var(--red); }
 
-    /* Desktop Viewport — zooms back cleanly when Task View is open! */
-    .desktop-area {
-      position: absolute;
-      top: 0; left: 0; right: 0; bottom: 48px;
-      overflow: hidden;
-      transform-origin: center top;
-      transition:
-        transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-        border-radius 0.45s ease,
-        box-shadow 0.45s ease,
-        opacity 0.25s ease;
-    }
-    .desktop-frame[data-os="mac"] .desktop-area { top: 28px; bottom: 56px; }
-    .desktop-frame[data-os="linux"] .desktop-area { top: 28px; bottom: 10px; }
-
-    .desktop-frame.taskview-open .desktop-area {
-      transform: scale(0.76) translateY(20px);
-      border-radius: 16px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(255, 255, 255, 0.22);
-      pointer-events: none;
-    }
-
-    /* Authentic Win11 Task View / Mission Control Bottom Strip */
-    .taskview-backdrop {
-      position: absolute; inset: 0; bottom: 48px; z-index: 39;
-      background: rgba(6, 9, 18, 0.56);
-      backdrop-filter: blur(8px);
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.32s ease;
-    }
-    .desktop-frame[data-os="mac"] .taskview-backdrop,
-    .desktop-frame[data-os="linux"] .taskview-backdrop { bottom: 0; }
-    .desktop-frame.taskview-open .taskview-backdrop { opacity: 1; pointer-events: auto; }
-
-    .taskview-strip {
-      position: absolute;
-      left: 0; right: 0; bottom: 48px;
-      z-index: 44;
-      background: rgba(14, 18, 29, 0.92);
-      backdrop-filter: blur(26px);
-      border-top: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 14px 20px 16px;
-      transform: translateY(105%);
-      opacity: 0;
-      pointer-events: none;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
-    }
-    .desktop-frame[data-os="mac"] .taskview-strip,
-    .desktop-frame[data-os="linux"] .taskview-strip { bottom: 0; }
-    .desktop-frame.taskview-open .taskview-strip {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .tv-strip-head {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 10px; font-size: 11.5px; color: #94a3b8;
-    }
-    .tv-strip-head strong { color: #f1f5f9; font-weight: 500; }
-    .tv-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-    }
-    @media (max-width: 760px) { .tv-grid { grid-template-columns: repeat(2, 1fr); } }
-
-    .tv-card {
-      background: rgba(255, 255, 255, 0.04);
-      border: 1.5px solid rgba(255, 255, 255, 0.12);
-      border-radius: 10px;
-      padding: 7px;
-      cursor: pointer;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
-      text-align: left;
-    }
-    .tv-card:hover, .tv-card.sim-hover {
-      transform: translateY(-3px);
-      border-color: rgba(56, 189, 248, 0.85);
-      background: rgba(56, 189, 248, 0.14);
-      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.22);
-    }
-    .tv-card.active {
-      border-color: rgba(52, 211, 153, 0.75);
-      box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3);
-    }
-    .tv-thumb {
-      height: 62px; border-radius: 6px; margin-bottom: 6px;
-      position: relative; overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px;
-    }
-    .tv-thumb.t1 { background: linear-gradient(135deg, #0f294a 0%, #15803d 65%, #38bdf8 100%); }
-    .tv-thumb.t2 { background: linear-gradient(135deg, #0b132b 0%, #1d4ed8 100%); }
-    .tv-thumb.t3 { background: linear-gradient(135deg, #1e1b4b 0%, #6d28d9 100%); }
-    .tv-thumb.t4 { background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%); }
-    .tv-mini-win {
-      width: 44%; height: 40px; border-radius: 4px;
-      background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(255,255,255,0.22);
-    }
-    .tv-mini-win.accent { border-color: rgba(56,189,248,0.65); }
-    .tv-mini-badge {
-      position: absolute; bottom: 4px; right: 5px;
-      font-family: var(--mono); font-size: 9px; padding: 1px 5px; border-radius: 4px;
-      background: rgba(0,0,0,0.65); color: #e2e8f0;
-    }
-    .tv-title { font-size: 11.8px; font-weight: 500; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tv-sub { font-family: var(--mono); font-size: 10px; color: #94a3b8; margin-top: 2px; }
-
-    /* Authentic OS Window Open Animation */
-    @keyframes win11PopIn {
-      0%   { opacity: 0; transform: scale(0.90) translateY(20px); }
-      68%  { opacity: 1; transform: scale(1.008) translateY(-1px); }
+    @keyframes winPopIn {
+      0%   { opacity: 0; transform: scale(0.92) translateY(18px); }
+      68%  { opacity: 1; transform: scale(1.006) translateY(-1px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
 
+    /* Draggable Native OS Window */
     .win {
       position: absolute;
-      top: 52px;
-      height: 434px;
-      border-radius: 11px;
-      background: rgba(24, 27, 36, 0.93);
-      backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      background: rgba(26, 30, 41, 0.94);
+      backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.19);
+      box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(56, 189, 248, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
       display: flex; flex-direction: column; overflow: hidden;
-      transition: left 0.58s cubic-bezier(0.22, 1, 0.36, 1), width 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+      pointer-events: auto;
+      transition: opacity 0.34s ease, box-shadow 0.25s ease, border-color 0.25s ease;
     }
-    .desktop-frame[data-os="mac"] .win { border-radius: 12px; top: 44px; height: 422px; }
-    .desktop-frame[data-os="linux"] .win { border-radius: 12px; top: 44px; height: 454px; }
+    .win.anim-pop { animation: winPopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .win.hidden-win { opacity: 0; pointer-events: none; transform: scale(0.92) translateY(18px); }
+    .win.dragging { transition: none !important; box-shadow: 0 42px 100px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(56, 189, 248, 0.45); }
+    .win.danger-glow { border-color: rgba(248, 113, 113, 0.72) !important; box-shadow: 0 30px 80px rgba(248, 113, 113, 0.22) !important; }
+    .win.heal-glow { border-color: rgba(52, 211, 153, 0.75) !important; box-shadow: 0 30px 80px rgba(52, 211, 153, 0.22) !important; }
 
-    .win.primary-center { left: 21%; width: 58%; z-index: 10; }
-    .win.primary-left   { left: 2.5%; width: 45.5%; z-index: 10; }
-    .win.secondary-hidden {
-      left: 50%; width: 47.5%; z-index: 12;
-      opacity: 0; transform: scale(0.90) translateY(20px); pointer-events: none;
+    /* Default centered single-window placement (below hero copy so CTA is 100% unobstructed!) */
+    #winPrimary {
+      width: min(720px, calc(100% - 32px));
+      height: 410px;
+      left: max(16px, calc(50% - 360px));
+      top: 280px;
+      z-index: 20;
     }
-    .win.secondary-open {
-      left: 50%; width: 47.5%; z-index: 12;
-      opacity: 1; pointer-events: auto;
-      animation: win11PopIn 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-      border-color: rgba(56, 189, 248, 0.42);
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.76), 0 0 0 1px rgba(56, 189, 248, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    /* Cascade secondary window (used for macOS/Linux Terminal -> Finder overlap & CowGit sandbox) */
+    #winSecondary {
+      width: min(700px, calc(100% - 32px));
+      height: 400px;
+      left: max(16px, calc(50% - 320px));
+      top: 306px;
+      z-index: 24;
     }
-    .win.danger-glow { border-color: rgba(248, 113, 113, 0.7) !important; box-shadow: 0 28px 72px rgba(248, 113, 113, 0.22) !important; }
-    .win.heal-glow { border-color: rgba(52, 211, 153, 0.75) !important; box-shadow: 0 28px 72px rgba(52, 211, 153, 0.22) !important; }
 
     .win-titlebar {
-      height: 36px; background: rgba(18, 21, 29, 0.92); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      height: 36px; background: rgba(18, 21, 30, 0.94); border-bottom: 1px solid rgba(255, 255, 255, 0.09);
       display: flex; align-items: center; justify-content: space-between; padding: 0 12px 0 10px; flex-shrink: 0;
+      cursor: grab;
     }
+    .win-titlebar:active { cursor: grabbing; }
     .mac-lights { display: none; gap: 7px; align-items: center; margin-right: 10px; }
     .mac-lights i { width: 11px; height: 11px; border-radius: 50%; display: block; }
     .mac-lights .r { background: #ff5f57; }
     .mac-lights .y { background: #febc2e; }
     .mac-lights .g { background: #28c840; }
-    .desktop-frame[data-os="mac"] .mac-lights { display: flex; }
-    .desktop-frame[data-os="mac"] .win-ctrls { display: none; }
-    .desktop-frame[data-os="mac"] .win-tab, .desktop-frame[data-os="linux"] .win-tab { background: transparent; border: none; margin-top: 0; padding: 0; font-weight: 500; }
+    .hero-desktop[data-os="mac"] .mac-lights { display: flex; }
+    .hero-desktop[data-os="mac"] .win-ctrls { display: none; }
+    .hero-desktop[data-os="mac"] .win-tab, .hero-desktop[data-os="linux"] .win-tab { background: transparent; border: none; margin-top: 0; padding: 0; font-weight: 500; }
 
-    .win-title-left { display: flex; align-items: center; max-width: 82%; overflow: hidden; }
+    .win-title-left { display: flex; align-items: center; max-width: 82%; overflow: hidden; pointer-events: none; }
     .win-tab {
       display: inline-flex; align-items: center; gap: 7px;
-      background: rgba(34, 39, 52, 0.95); border: 1px solid rgba(255, 255, 255, 0.09); border-bottom: none;
+      background: rgba(36, 42, 56, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); border-bottom: none;
       border-radius: 7px 7px 0 0; padding: 5px 12px; font-size: 12px; color: #f1f5f9; margin-top: 6px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .win-ctrls { display: flex; gap: 14px; font-size: 11px; color: #94a3b8; font-family: var(--mono); }
+    .win-ctrls { display: flex; gap: 12px; font-size: 11px; color: #94a3b8; font-family: var(--mono); }
+    .win-ctrl-btn {
+      background: none; border: none; color: #94a3b8; font-family: var(--mono); font-size: 11.5px;
+      padding: 2px 6px; border-radius: 4px; cursor: pointer;
+    }
+    .win-ctrl-btn:hover { background: rgba(255,255,255,0.12); color: #fff; }
 
     .win-addr {
-      height: 35px; background: rgba(30, 34, 46, 0.85); border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      display: flex; align-items: center; gap: 10px; padding: 0 12px; font-size: 12px; flex-shrink: 0;
+      height: 36px; background: rgba(31, 36, 49, 0.88); border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; flex-shrink: 0;
     }
-    .win-arrows { color: #64748b; letter-spacing: 5px; font-family: var(--mono); font-size: 11px; }
+    .addr-back-btn {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #cbd5e1;
+      border-radius: 5px; padding: 2px 8px; font-family: var(--mono); font-size: 11px; cursor: pointer;
+    }
+    .addr-back-btn:hover:not(:disabled) { background: rgba(255,255,255,0.12); color: #fff; }
+    .addr-back-btn:disabled { opacity: 0.35; cursor: default; }
     .win-crumb {
-      flex: 1; background: rgba(15, 18, 26, 0.78); border: 1px solid rgba(255,255,255,0.09);
-      border-radius: 6px; padding: 3px 10px; color: #94a3b8; font-size: 11.5px;
+      flex: 1; background: rgba(14, 17, 25, 0.82); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 6px; padding: 4px 10px; color: #94a3b8; font-size: 11.8px;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .win-crumb strong { color: #f8fafc; font-weight: 500; }
 
     .win-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-    .file-cols { display: grid; grid-template-columns: 1fr 96px 68px; padding: 6px 14px; font-size: 11px; color: #64748b; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .file-cols { display: grid; grid-template-columns: 1fr 110px 76px; padding: 6px 14px; font-size: 11px; color: #64748b; border-bottom: 1px solid rgba(255,255,255,0.06); }
     .file-list { flex: 1; padding: 6px 8px; overflow-y: auto; }
     .file-row {
-      display: grid; grid-template-columns: 1fr 96px 68px; align-items: center; padding: 7px 9px; border-radius: 7px;
-      font-size: 12.4px; color: #e2e8f0; cursor: pointer; border: 1px solid transparent; transition: background 0.14s, border-color 0.14s;
+      display: grid; grid-template-columns: 1fr 110px 76px; align-items: center; padding: 8px 10px; border-radius: 7px;
+      font-size: 12.6px; color: #e2e8f0; cursor: pointer; border: 1px solid transparent; transition: background 0.14s, border-color 0.14s;
     }
     .file-row:hover { background: rgba(255, 255, 255, 0.06); }
     .file-row.selected { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.45); }
-    .file-row.newly-mounted { animation: rowSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); }
+    .file-row.newly-mounted { animation: rowSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.42); }
     @keyframes rowSlideIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .f-name { display: flex; align-items: center; gap: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-    .f-tag { font-family: var(--mono); font-size: 10.2px; padding: 2px 6px; border-radius: 4px; width: fit-content; }
+    .f-name { display: flex; align-items: center; gap: 9px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .f-tag { font-family: var(--mono); font-size: 10.4px; padding: 2px 7px; border-radius: 4px; width: fit-content; }
     .tag-zip { background: rgba(251, 191, 36, 0.14); color: #fcd34d; }
     .tag-virt { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
     .tag-cow { background: var(--green-soft); color: #6ee7b7; }
     .tag-err { background: rgba(248, 113, 113, 0.2); color: #fca5a5; }
-    .f-size { font-family: var(--mono); font-size: 11px; color: #94a3b8; text-align: right; }
+    .f-size { font-family: var(--mono); font-size: 11.2px; color: #94a3b8; text-align: right; }
 
-    .preview-box { border-top: 1px solid rgba(255,255,255,0.08); background: rgba(12, 15, 22, 0.85); padding: 8px 13px; min-height: 74px; flex-shrink: 0; }
+    .preview-box { border-top: 1px solid rgba(255,255,255,0.08); background: rgba(12, 15, 22, 0.88); padding: 9px 14px; min-height: 76px; flex-shrink: 0; }
     .preview-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
-    .preview-pre { font-family: var(--mono); font-size: 11.2px; color: #cbd5e1; white-space: pre-wrap; line-height: 1.48; }
+    .preview-pre { font-family: var(--mono); font-size: 11.4px; color: #cbd5e1; white-space: pre-wrap; line-height: 1.5; }
 
-    .term-inner { flex: 1; background: rgba(10, 12, 18, 0.94); padding: 14px 16px; font-family: var(--mono); font-size: 12px; line-height: 1.65; color: #dbeafe; overflow-y: auto; }
+    .term-inner { flex: 1; background: rgba(10, 12, 18, 0.96); padding: 14px 16px; font-family: var(--mono); font-size: 12.2px; line-height: 1.68; color: #dbeafe; overflow-y: auto; }
     .t-p { color: var(--accent); margin-right: 6px; }
     .t-ok { color: var(--green); }
     .t-info { color: #93c5fd; }
-    .t-err { color: var(--red); }
     .t-dim { color: #64748b; }
     .t-cur { display: inline-block; width: 7px; height: 13px; background: var(--accent); vertical-align: -2px; margin-left: 2px; animation: blink 1s step-end infinite; }
     @keyframes blink { 50% { opacity: 0; } }
 
     .win-footer {
-      height: 34px; background: rgba(18, 21, 29, 0.92); border-top: 1px solid rgba(255,255,255,0.07);
+      height: 36px; background: rgba(18, 21, 30, 0.94); border-top: 1px solid rgba(255,255,255,0.08);
       padding: 0 12px; display: flex; align-items: center; justify-content: space-between;
       font-family: var(--mono); font-size: 11px; color: #94a3b8; flex-shrink: 0; gap: 8px;
     }
     .win-action-btn {
       background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45);
       color: #e0f2fe; font-family: var(--sans); font-size: 11.5px; font-weight: 500;
-      padding: 3px 10px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
+      padding: 4px 11px; border-radius: 6px; cursor: pointer; transition: all 0.15s;
     }
     .win-action-btn:hover { background: rgba(56, 189, 248, 0.28); }
     .win-action-btn.danger { background: rgba(248,113,113,0.16); border-color: rgba(248,113,113,0.45); color: #fecaca; }
     .win-action-btn.ok { background: var(--green-soft); border-color: rgba(52,211,153,0.5); color: #a7f3d0; }
 
-    /* Traditional Unzip PiP + Fullscreen Minetest */
+    /* ============================================================
+       DRAGGABLE TRADITIONAL UNZIP COMPARISON WINDOW
+       ============================================================ */
     .pop-unzip {
-      position: absolute; left: 16px; bottom: 16px; width: 328px; max-width: calc(100% - 32px); z-index: 34;
-      border-radius: 10px; background: rgba(24, 27, 36, 0.96); backdrop-filter: blur(22px);
-      border: 1px solid rgba(251, 191, 36, 0.45); box-shadow: 0 22px 54px rgba(0, 0, 0, 0.78);
-      overflow: hidden; opacity: 0; pointer-events: none; transform: scale(0.9) translateY(18px);
+      position: absolute; left: max(20px, calc(50% - 550px)); bottom: 26px; width: 326px; max-width: calc(100% - 32px);
+      z-index: 42; border-radius: 11px; background: rgba(24, 27, 36, 0.96); backdrop-filter: blur(22px);
+      border: 1px solid rgba(251, 191, 36, 0.48); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+      overflow: hidden; opacity: 0; pointer-events: none; transform: scale(0.9) translateY(16px);
+      transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .pop-unzip.show { opacity: 1; pointer-events: auto; animation: win11PopIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    .pop-unzip.show { opacity: 1; pointer-events: auto; transform: scale(1) translateY(0); }
     .pop-head {
-      height: 30px; background: rgba(16, 18, 26, 0.96); border-bottom: 1px solid rgba(255,255,255,0.08);
+      height: 32px; background: rgba(16, 18, 26, 0.96); border-bottom: 1px solid rgba(255,255,255,0.08);
       display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 11.5px; color: #e2e8f0;
+      cursor: grab;
     }
+    .pop-head:active { cursor: grabbing; }
     .pop-close { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
-    .pop-close:hover { background: rgba(255,255,255,0.1); color: #fff; }
+    .pop-close:hover { background: rgba(255,255,255,0.12); color: #fff; }
     .unzip-body { padding: 11px 14px; font-size: 12px; color: #cbd5e1; }
     .unzip-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
     .unzip-pct { font-family: var(--mono); font-size: 16px; font-weight: 700; color: var(--amber); }
@@ -458,135 +393,199 @@
     .unzip-fill { height: 100%; width: 14%; background: linear-gradient(90deg, #f59e0b, #fbbf24); border-radius: 99px; transition: width 0.6s linear; }
     .unzip-meta { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10.6px; color: #94a3b8; }
 
+    /* ============================================================
+       MINETEST GAME WINDOW: Starts Fullscreen (1.8s shock) -> Smoothly Morphs to Draggable Window!
+       ============================================================ */
     .pop-minetest {
-      position: absolute; inset: 0; z-index: 30; border-radius: 0; background: #070a10; border: none;
+      position: absolute;
+      left: max(16px, calc(50% - 375px));
+      top: 266px;
+      width: min(750px, calc(100% - 32px));
+      height: 424px;
+      z-index: 36;
+      border-radius: 12px;
+      background: #070a10;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 34px 90px rgba(0, 0, 0, 0.88);
       display: flex; flex-direction: column; overflow: hidden;
-      opacity: 0; pointer-events: none; transform: scale(0.93);
-      transition: opacity 0.42s ease, transform 0.58s cubic-bezier(0.16, 1, 0.3, 1);
+      opacity: 0; pointer-events: none;
+      transform: scale(0.92);
+      transition:
+        left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        width 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        border-radius 0.55s ease,
+        opacity 0.36s ease,
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .pop-minetest.show { opacity: 1; pointer-events: auto; transform: scale(1); }
-    .mt-viewport { position: relative; flex: 1; overflow: hidden; background: #070a10; }
-    .mt-fs-exit {
-      position: absolute; top: 14px; right: 16px; z-index: 6;
-      background: rgba(10, 14, 24, 0.68); backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.2); color: #e2e8f0;
-      font-family: var(--mono); font-size: 11px; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+    .pop-minetest.fullscreen {
+      left: 0 !important; top: 0 !important;
+      width: 100% !important; height: 100% !important;
+      border-radius: 0; border-color: transparent;
+      z-index: 40;
     }
-    .mt-fs-exit:hover { background: rgba(15, 23, 42, 0.92); color: #fff; }
-    #mtCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.65s ease; }
+    .pop-minetest.dragging { transition: none !important; }
+    .pop-minetest.fullscreen .mt-win-head { display: none; }
+    .mt-win-head {
+      height: 34px; background: rgba(15, 19, 29, 0.96); border-bottom: 1px solid rgba(255,255,255,0.1);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+      font-size: 12px; color: #e2e8f0; cursor: grab; flex-shrink: 0;
+    }
+    .mt-win-head:active { cursor: grabbing; }
+    .mt-viewport { position: relative; flex: 1; overflow: hidden; background: #070a10; }
+    .mt-fs-toggle {
+      position: absolute; top: 14px; right: 16px; z-index: 6;
+      background: rgba(10, 14, 24, 0.72); backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.22); color: #e2e8f0;
+      font-family: var(--mono); font-size: 11px; padding: 5px 10px; border-radius: 7px; cursor: pointer;
+      display: none;
+    }
+    .pop-minetest.fullscreen .mt-fs-toggle { display: block; }
+    .mt-fs-toggle:hover { background: rgba(15, 23, 42, 0.95); color: #fff; }
+    #mtCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.75s ease; }
     #mtCanvas.live { opacity: 1; }
 
     .mt-splash {
       position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: radial-gradient(circle at 50% 45%, #162436 0%, #070a10 72%); transition: opacity 0.85s ease;
+      background: radial-gradient(circle at 50% 45%, #162436 0%, #070a10 72%); transition: opacity 0.75s ease;
     }
     .mt-splash.fade { opacity: 0; pointer-events: none; }
     .mt-logo-wrap {
       transform: scale(0.76); opacity: 0;
-      transition: transform 2.15s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.9s ease;
+      transition: transform 1.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.8s ease;
       display: flex; flex-direction: column; align-items: center;
     }
     .mt-splash.active .mt-logo-wrap { transform: scale(1.06); opacity: 1; }
     .mt-brand { margin-top: 12px; font-family: var(--mono); font-size: 30px; font-weight: 800; letter-spacing: 0.24em; color: #f8fafc; text-shadow: 0 0 24px rgba(52, 211, 153, 0.45); }
     .mt-sub { margin-top: 5px; font-family: var(--mono); font-size: 11px; color: #94a3b8; letter-spacing: 0.08em; }
     .mt-loadbar { width: 190px; height: 3px; background: rgba(255,255,255,0.1); border-radius: 99px; margin-top: 14px; overflow: hidden; }
-    .mt-loadfill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #38bdf8); transition: width 2.1s cubic-bezier(0.22, 1, 0.36, 1); }
+    .mt-loadfill { height: 100%; width: 0%; background: linear-gradient(90deg, #34d399, #38bdf8); transition: width 1.6s cubic-bezier(0.22, 1, 0.36, 1); }
     .mt-splash.active .mt-loadfill { width: 100%; }
 
     .mt-menu {
       position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: center;
-      background: linear-gradient(180deg, rgba(8,14,26,0.22) 0%, rgba(8,14,26,0.52) 100%);
-      opacity: 0; pointer-events: none; transition: opacity 0.85s ease;
+      background: linear-gradient(180deg, rgba(8,14,26,0.2) 0%, rgba(8,14,26,0.5) 100%);
+      opacity: 0; pointer-events: none; transition: opacity 0.75s ease;
     }
     .mt-menu.show { opacity: 1; pointer-events: auto; }
-    .mt-menu-title { font-family: var(--mono); font-size: 32px; font-weight: 800; letter-spacing: 0.18em; color: #fff; text-shadow: 0 3px 16px rgba(0,0,0,0.75); margin-bottom: 4px; }
-    .mt-menu-ver { font-family: var(--mono); font-size: 11px; color: #e2e8f0; background: rgba(0,0,0,0.45); padding: 3px 10px; border-radius: 99px; margin-bottom: 16px; }
-    .mt-btns { display: flex; flex-direction: column; gap: 7px; width: 224px; }
+    .mt-menu-title { font-family: var(--mono); font-size: 28px; font-weight: 800; letter-spacing: 0.18em; color: #fff; text-shadow: 0 3px 16px rgba(0,0,0,0.75); margin-bottom: 4px; }
+    .mt-menu-ver { font-family: var(--mono); font-size: 10.8px; color: #e2e8f0; background: rgba(0,0,0,0.45); padding: 3px 10px; border-radius: 99px; margin-bottom: 14px; }
+    .mt-btns { display: flex; flex-direction: column; gap: 6px; width: 214px; }
     .mt-btn {
       background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.24); color: #f8fafc; font-size: 12.5px; font-weight: 500;
-      padding: 8px 12px; border-radius: 5px; cursor: pointer; text-align: center; transition: all 0.15s;
+      border: 1px solid rgba(255,255,255,0.24); color: #f8fafc; font-size: 12px; font-weight: 500;
+      padding: 7px 12px; border-radius: 5px; cursor: pointer; text-align: center; transition: all 0.15s;
     }
     .mt-btn:hover, .mt-btn.primary { background: rgba(52, 211, 153, 0.88); color: #052e16; border-color: #6ee7b7; font-weight: 700; }
-    .mt-hud {
-      position: absolute; bottom: 10px; right: 14px; font-family: var(--mono); font-size: 10.5px;
-      color: rgba(255,255,255,0.82); text-shadow: 0 1px 4px rgba(0,0,0,0.9);
-    }
+    .mt-hud { position: absolute; bottom: 8px; right: 12px; font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,0.82); text-shadow: 0 1px 4px rgba(0,0,0,0.9); }
 
-    /* Quick-Mount URL Preview Dialog */
-    .pop-url-dialog {
-      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0.92);
-      width: 460px; max-width: calc(100% - 32px); z-index: 32; border-radius: 12px;
-      background: rgba(22, 26, 37, 0.97); backdrop-filter: blur(24px);
-      border: 1px solid rgba(56, 189, 248, 0.48); box-shadow: 0 28px 75px rgba(0, 0, 0, 0.85);
-      overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .pop-url-dialog.show { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
-    .url-dlg-body { padding: 14px 16px; }
-    .url-dlg-tag { display: inline-block; font-family: var(--mono); font-size: 10px; color: #7dd3fc; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35); padding: 2px 7px; border-radius: 99px; margin-bottom: 8px; }
-    .url-input-mock { width: 100%; background: rgba(9, 12, 20, 0.9); border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 7px; padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; color: #e0f2fe; margin: 8px 0 12px; outline: none; }
-    .url-dlg-actions { display: flex; justify-content: flex-end; gap: 8px; }
-
-    /* Context Menu + Cursor + Toast */
+    /* Context Menu + Toast + Global Cursor */
     .ctx-menu {
-      position: absolute; z-index: 35; width: 242px; background: rgba(28, 32, 44, 0.95); backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px; padding: 6px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+      position: absolute; z-index: 55; width: 244px; background: rgba(28, 32, 44, 0.96); backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 10px; padding: 6px; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.76);
       opacity: 0; transform: scale(0.94) translateY(-6px); pointer-events: none;
       transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .ctx-menu.show { opacity: 1; transform: scale(1) translateY(0); }
     .ctx-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; font-size: 12.4px; color: #cbd5e1; }
     .ctx-item.plyfs-item { color: #f8fafc; font-weight: 500; }
-    .ctx-item.hover { background: rgba(56, 189, 248, 0.24); color: #fff; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.5); }
+    .ctx-item.hover { background: rgba(56, 189, 248, 0.26); color: #fff; box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.55); }
     .ctx-sep { height: 1px; background: rgba(255,255,255,0.08); margin: 4px 6px; }
     .ctx-badge { font-family: var(--mono); font-size: 10px; color: var(--accent); background: rgba(56,189,248,0.14); padding: 1px 6px; border-radius: 4px; }
 
     .chain-toast {
-      position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%) translateY(12px); z-index: 20;
-      background: rgba(11, 16, 28, 0.92); backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.45);
+      position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%) translateY(10px); z-index: 44;
+      background: rgba(11, 16, 28, 0.94); backdrop-filter: blur(16px); border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 10px; padding: 7px 15px; font-family: var(--mono); font-size: 11.6px; color: #e0f2fe;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6); opacity: 0; pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); white-space: nowrap;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62); opacity: 0; pointer-events: none;
+      transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1); white-space: nowrap;
     }
     .chain-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-    /* Global Cursor positioned on .desktop-frame so it can click BOTH desktop windows AND taskbar / Task View! */
     .os-cursor {
-      position: absolute; z-index: 60; left: 50%; top: 50%; width: 22px; height: 22px;
+      position: absolute; z-index: 75; left: 50%; top: 50%; width: 22px; height: 22px;
       pointer-events: none; opacity: 0;
       transition: left 0.68s cubic-bezier(0.25, 1, 0.5, 1), top 0.68s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.22s ease;
-      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.72));
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.78));
     }
     .os-cursor.show { opacity: 1; }
     .click-ripple {
-      position: absolute; z-index: 59; width: 30px; height: 30px; border-radius: 50%;
+      position: absolute; z-index: 74; width: 30px; height: 30px; border-radius: 50%;
       border: 2px solid var(--accent); transform: translate(-50%, -50%) scale(0.2); opacity: 0; pointer-events: none;
     }
     .click-ripple.pop { animation: ripplePop 0.5s ease-out forwards; }
     @keyframes ripplePop { 0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.7); } }
 
-    /* Windows Taskbar + Authentic Task View (Double-Square) Button */
-    .taskbar {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 48px;
-      background: rgba(14, 18, 28, 0.9); backdrop-filter: blur(20px); border-top: 1px solid rgba(255, 255, 255, 0.11);
-      display: flex; align-items: center; justify-content: space-between; padding: 0 14px; z-index: 48;
+    /* ============================================================
+       TASK VIEW / MISSION CONTROL STRIP (Steady Copy, Moving Windows!)
+       ============================================================ */
+    .taskview-backdrop {
+      position: absolute; inset: 0; bottom: 50px; z-index: 46;
+      background: rgba(5, 8, 16, 0.45); backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity 0.32s ease;
     }
-    .desktop-frame[data-os="mac"] .taskbar,
-    .desktop-frame[data-os="linux"] .taskbar { display: none; }
+    .hero-desktop.taskview-open .taskview-backdrop { opacity: 1; pointer-events: auto; }
 
-    .mac-dock {
-      position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
-      height: 44px; padding: 0 12px; border-radius: 14px;
-      background: rgba(24, 28, 44, 0.76); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.18);
-      display: none; align-items: center; gap: 10px; z-index: 48; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    .taskview-strip {
+      position: absolute; left: 0; right: 0; bottom: 50px; z-index: 56;
+      background: rgba(13, 17, 28, 0.94); backdrop-filter: blur(26px);
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 14px 24px 16px;
+      transform: translateY(105%); opacity: 0; pointer-events: none;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
     }
-    .desktop-frame[data-os="mac"] .mac-dock { display: flex; }
+    .hero-desktop.taskview-open .taskview-strip { transform: translateY(0); opacity: 1; pointer-events: auto; }
+    .tv-inner { max-width: 1080px; margin: 0 auto; }
+    .tv-strip-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 11.8px; color: #94a3b8; }
+    .tv-strip-head strong { color: #f1f5f9; font-weight: 500; }
+    .tv-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 760px) { .tv-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .tv-card {
+      background: rgba(255, 255, 255, 0.04); border: 1.5px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px; padding: 8px; cursor: pointer; text-align: left;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tv-card:hover, .tv-card.sim-hover {
+      transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.85);
+      background: rgba(56, 189, 248, 0.14); box-shadow: 0 10px 26px rgba(56, 189, 248, 0.24);
+    }
+    .tv-card.active { border-color: rgba(52, 211, 153, 0.78); box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.3); }
+    .tv-thumb {
+      height: 62px; border-radius: 6px; margin-bottom: 6px; position: relative; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; gap: 6px; padding: 6px;
+    }
+    .tv-thumb.t1 { background: linear-gradient(135deg, #0f294a 0%, #15803d 65%, #38bdf8 100%); }
+    .tv-thumb.t2 { background: linear-gradient(135deg, #0b132b 0%, #1d4ed8 100%); }
+    .tv-thumb.t3 { background: linear-gradient(135deg, #1e1b4b 0%, #6d28d9 100%); }
+    .tv-thumb.t4 { background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%); }
+    .tv-mini-win { width: 52%; height: 40px; border-radius: 4px; background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(255,255,255,0.24); }
+    .tv-mini-badge { position: absolute; bottom: 4px; right: 5px; font-family: var(--mono); font-size: 9px; padding: 1px 5px; border-radius: 4px; background: rgba(0,0,0,0.68); color: #e2e8f0; }
+    .tv-title { font-size: 12px; font-weight: 500; color: #f1f5f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tv-sub { font-family: var(--mono); font-size: 10px; color: #94a3b8; margin-top: 2px; }
+
+    /* Bottom Frosted Taskbar (Win11) / Floating Dock (macOS) */
+    .taskbar {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 50px;
+      background: rgba(12, 16, 26, 0.9); backdrop-filter: blur(22px); border-top: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex; align-items: center; justify-content: space-between; padding: 0 18px; z-index: 60;
+    }
+    .hero-desktop[data-os="mac"] .taskbar { background: transparent; border-top: none; backdrop-filter: none; justify-content: center; pointer-events: none; }
+    .hero-desktop[data-os="mac"] .tb-monitor, .hero-desktop[data-os="mac"] .tb-tray { display: none; }
+    .hero-desktop[data-os="mac"] .tb-center {
+      position: static; transform: none; pointer-events: auto;
+      background: rgba(24, 28, 44, 0.8); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,0.18);
+      padding: 5px 14px; border-radius: 15px; margin-bottom: 6px; box-shadow: 0 14px 36px rgba(0,0,0,0.6);
+    }
+    .hero-desktop[data-os="linux"] .taskbar { display: none; }
 
     .tb-monitor {
       display: inline-flex; align-items: center; gap: 9px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09);
       border-radius: 7px; padding: 4px 10px; font-family: var(--mono); font-size: 11px; color: #cbd5e1;
-      max-width: 345px; overflow: hidden; white-space: nowrap;
+      max-width: 360px; overflow: hidden; white-space: nowrap;
     }
     .tb-mon-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); flex-shrink: 0; }
     .tb-mon-ok { color: var(--green); font-weight: 600; }
@@ -595,38 +594,30 @@
 
     .tb-center { display: flex; align-items: center; gap: 8px; position: absolute; left: 50%; transform: translateX(-50%); }
     .tb-icon {
-      width: 32px; height: 32px; border-radius: 7px;
-      display: flex; align-items: center; justify-content: center;
-      position: relative; background: rgba(255,255,255,0.04); transition: all 0.18s;
-      border: 1px solid transparent; cursor: pointer;
+      width: 34px; height: 34px; border-radius: 7px; display: flex; align-items: center; justify-content: center;
+      position: relative; background: rgba(255,255,255,0.04); transition: all 0.18s; border: 1px solid transparent; cursor: pointer;
     }
     .tb-icon:hover { background: rgba(255,255,255,0.12); }
     .tb-icon.open { background: rgba(255,255,255,0.12); }
     .tb-icon.open::after { content: ""; position: absolute; bottom: 2px; width: 12px; height: 3px; border-radius: 99px; background: var(--accent); }
-    .tb-icon.tv-active, .tb-icon.tv-pulse {
-      background: rgba(56, 189, 248, 0.22); border-color: rgba(56, 189, 248, 0.65);
-      box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
-    }
+    .tb-icon.tv-active, .tb-icon.tv-pulse { background: rgba(56, 189, 248, 0.24); border-color: rgba(56, 189, 248, 0.72); box-shadow: 0 0 16px rgba(56, 189, 248, 0.4); }
 
     .tb-tray { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 11px; color: #94a3b8; }
     .tb-desk-badge {
       background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #7dd3fc; padding: 2px 8px; border-radius: 5px; font-size: 10.5px; cursor: pointer;
+      color: #7dd3fc; padding: 3px 9px; border-radius: 6px; font-size: 10.8px; cursor: pointer;
     }
-    .tb-desk-badge:hover { background: rgba(56, 189, 248, 0.25); }
+    .tb-desk-badge:hover { background: rgba(56, 189, 248, 0.26); }
 
-    @media (max-width: 860px) {
-      .desktop-frame { height: 536px; }
-      .win.primary-center { left: 4%; width: 92%; }
-      .win.primary-left { left: 3%; width: 90%; opacity: 0.26; transform: scale(0.95); }
-      .win.secondary-open { left: 6%; width: 90%; top: 56px; height: 396px; }
-      .pop-unzip { left: 10px; width: calc(100% - 20px); bottom: 10px; }
-      .tb-center { display: none; }
-      .tb-monitor { max-width: 65%; font-size: 10px; }
+    @media (max-width: 820px) {
+      .hero-desktop { min-height: 740px; }
+      #winPrimary, #winSecondary, .pop-minetest { width: calc(100% - 20px); left: 10px !important; }
+      .tb-center { position: static; transform: none; }
+      .tb-monitor { display: none; }
     }
 
     /* Below-fold Measured Rulers */
-    .bench-section { padding: 54px 0 64px; }
+    .bench-section { padding: 56px 0 64px; }
     .sec-eyebrow { font-family: var(--mono); font-size: 12px; color: var(--text-dim); letter-spacing: 0.08em; margin-bottom: 8px; }
     .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
     .sec-head h2 { font-family: var(--serif); font-size: clamp(26px, 4vw, 38px); font-weight: 600; }
@@ -665,27 +656,45 @@
         <span style="color:var(--text-dim);opacity:.5">/</span>
         <span>PlyFS</span>
       </a>
+      <div class="nav-center">
+        <div class="os-switch" role="group" aria-label="切换桌面主题">
+          <button class="os-pill" data-os="win" type="button">Win11</button>
+          <button class="os-pill" data-os="mac" type="button">macOS</button>
+          <button class="os-pill" data-os="linux" type="button">Linux</button>
+        </div>
+        <button class="nav-ctrl-btn" id="tourBtn" type="button">▶ 连续巡展</button>
+        <button class="nav-ctrl-btn" id="replayBtn" type="button">↻ 重播开场</button>
+      </div>
       <div class="nav-right">
-        <a href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2" target="_blank" rel="noopener">下载</a>
+        <a href="https://github.com/ply-labs/plyfs/releases/latest" target="_blank" rel="noopener">下载</a>
         <a href="../">返回线上首页</a>
         <a href="https://github.com/ply-labs/plyfs" target="_blank" rel="noopener">GitHub</a>
       </div>
     </div>
   </header>
 
-  <main class="wrap">
-    <section class="hero">
-      <div class="ver-kicker"><span class="ver-dot"></span><span>PlyFS 0.7.2 · Pure MIT</span></div>
+  <!-- BORDERLESS FULL-HERO OS DESKTOP -->
+  <section class="hero-desktop" id="heroDesktop" data-os="win">
+    <!-- macOS / Linux Top Menu Bar -->
+    <div class="os-topbar">
+      <div class="topbar-left" id="topbarLeft"></div>
+      <div class="topbar-right">
+        <span id="topMonText">DISK · PlyFS <span class="tb-mon-ok">0 B</span></span>
+        <span class="tb-desk-badge" id="topDeskBadge" title="点击打开多桌面视图">Space 1/4 ▾</span>
+      </div>
+    </div>
+
+    <!-- Hero Typography & CTA (Part of the Desktop Wallpaper — draggable windows can float over it!) -->
+    <div class="hero-copy-layer" id="heroCopy">
+      <div class="ver-kicker"><span class="ver-dot"></span><span>PlyFS · Pure MIT · 无边界可拖拽桌面预览</span></div>
       <h1>免解压，秒挂一切。</h1>
       <p class="subtitle">
-        42.8 GB 的 Minetest 4K 整合包（48,900 个小文件），<strong>0.15 秒挂成文件夹全屏开玩</strong>，另一边传统解压还在 14% 狂写硬盘；点击任务栏多桌面视图，可随时切换体验网址挂载、镜像穿透与 AI 沙盒。
+        右键 42.8 GB Minetest 整合包（48,900 文件），<strong>单窗原位秒挂直接开玩</strong>，底层解压写入 <strong>0 B</strong>；按住任意窗口标题栏可自由拖拽，点底部任务视图可切换 4 个真实桌面。
       </p>
-
       <div class="cta-row">
-        <a class="btn-ivory" href="https://github.com/ply-labs/plyfs/releases/tag/v0.7.2">下载 PlyFS v0.7.2</a>
+        <a class="btn-ivory" href="https://github.com/ply-labs/plyfs/releases/latest">下载 PlyFS 最新版</a>
         <button class="btn-ghost" id="toggleInstallBtn" type="button">一行命令安装</button>
       </div>
-
       <div class="install-drawer hidden" id="installDrawer">
         <div class="install-os-tabs">
           <button class="os-chip active" data-cmd="irm https://ply-labs.github.io/install-full.ps1 | iex" type="button">Windows</button>
@@ -696,230 +705,179 @@
         <code class="install-code" id="installCode">irm https://ply-labs.github.io/install-full.ps1 | iex</code>
         <button class="copy-mini" id="copyBtn" type="button">Copy</button>
       </div>
+    </div>
 
-      <!-- Quiet, Minimal Stage Controls -->
-      <div class="stage-bar">
-        <div class="stage-left-ctrl">
-          <button class="tv-trigger-btn" id="openTaskViewBtn" type="button">
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="3" width="9" height="8" rx="1.5" stroke="currentColor" stroke-width="1.4"/><rect x="5.5" y="5.5" width="9" height="8" rx="1.5" fill="rgba(56,189,248,0.22)" stroke="currentColor" stroke-width="1.4"/></svg>
-            <span>切换虚拟桌面 (4)</span>
-          </button>
-          <span class="stage-cur-label" id="stageCurLabel">当前：桌面 1 · Minetest 免解压直玩</span>
-        </div>
-        <div class="stage-right-ctrl">
-          <div class="os-switch" role="group" aria-label="切换桌面主题">
-            <button class="os-pill" data-os="win" type="button">Win11</button>
-            <button class="os-pill" data-os="mac" type="button">macOS</button>
-            <button class="os-pill" data-os="linux" type="button">Linux</button>
+    <!-- Narrative Caption Pill -->
+    <div class="story-pill">
+      <span class="story-dot" id="storyDot"></span>
+      <span id="storyText">桌面 1：42.8 GB Minetest 4K 整合包（48,900 个小文件）</span>
+    </div>
+
+    <!-- FLOATING DRAGGABLE WINDOWS STAGE -->
+    <div class="windows-stage" id="windowsStage">
+      <!-- Primary Window (Single-Window In-Place on Win; Terminal on Mac/Linux) -->
+      <div class="win" id="winPrimary">
+        <div class="win-titlebar" data-drag="winPrimary">
+          <div class="win-title-left">
+            <div class="mac-lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+            <div class="win-tab" id="pTab"></div>
           </div>
-          <button class="ctrl-btn" id="tourBtn" type="button">▶ 连续巡展</button>
-          <button class="ctrl-btn" id="replayBtn" type="button">↻ 重播开场</button>
+          <div class="win-ctrls"><span>—</span><span>□</span><span>✕</span></div>
+        </div>
+        <div class="win-addr" id="pAddrWrap">
+          <button class="addr-back-btn" id="pBackBtn" type="button" disabled title="返回上级目录">←</button>
+          <div class="win-crumb" id="pCrumb"></div>
+        </div>
+        <div class="win-body" id="pBody"></div>
+        <div class="win-footer" id="pFooter"></div>
+      </div>
+
+      <!-- Secondary Cascade Window (Used for Mac/Linux Finder overlap, URL drive, Multi-FS, CowGit) -->
+      <div class="win hidden-win" id="winSecondary">
+        <div class="win-titlebar" data-drag="winSecondary">
+          <div class="win-title-left">
+            <div class="mac-lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+            <div class="win-tab" id="sTab"></div>
+          </div>
+          <div class="win-ctrls">
+            <button class="win-ctrl-btn" id="sCloseBtn" type="button" title="关闭窗口">✕</button>
+          </div>
+        </div>
+        <div class="win-addr">
+          <button class="addr-back-btn" type="button" disabled>←</button>
+          <div class="win-crumb" id="sCrumb"></div>
+        </div>
+        <div class="win-body" id="sBody"></div>
+        <div class="win-footer" id="sFooter"></div>
+      </div>
+
+      <!-- Draggable Traditional Unzip Comparison Window -->
+      <div class="pop-unzip" id="popUnzip">
+        <div class="pop-head" data-drag="popUnzip">
+          <span>⏳ 传统解压 — Minetest_4K_Modpack_42GB.zip</span>
+          <button class="pop-close" id="closeUnzipBtn" type="button" title="关闭">✕</button>
+        </div>
+        <div class="unzip-body">
+          <div class="unzip-top">
+            <span style="color:#e2e8f0;font-weight:500;">已完成 <span id="unzipPctText" class="unzip-pct">14%</span></span>
+            <span style="font-family:var(--mono);font-size:10.8px;color:#fbbf24;">剩余约 14 分 18 秒</span>
+          </div>
+          <div class="unzip-bar"><div class="unzip-fill" id="unzipFill"></div></div>
+          <div class="unzip-meta">
+            <span>已写入硬盘：<strong style="color:#fca5a5;" id="unzipWrittenText">6.1 GB</strong> / 42.8 GB</span>
+            <span>48,900 小文件卡 I/O</span>
+          </div>
         </div>
       </div>
 
-      <!-- MULTI-OS VIRTUAL DESKTOP STAGE -->
-      <div class="desktop-frame" id="desktopStage" data-os="win">
-        <!-- macOS / Linux Top Menu Bar -->
-        <div class="os-topbar" id="osTopbar">
-          <div class="topbar-left" id="topbarLeft"></div>
-          <div class="topbar-right">
-            <span id="topMonText">DISK · PlyFS <span class="tb-mon-ok">0 B</span></span>
-            <span class="tb-desk-badge" id="topDeskBadge" title="打开 Mission Control / 多桌面视图">Space 1/4 ▾</span>
+      <!-- MINETEST GAME: Fullscreen Shock (1.8s) -> Morphs into Draggable Centered Window! -->
+      <div class="pop-minetest" id="popMinetest">
+        <div class="mt-win-head" data-drag="popMinetest">
+          <span style="display:inline-flex;align-items:center;gap:7px;pointer-events:none;">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><polygon points="8,1 14.5,4.6 8,8.2 1.5,4.6" fill="#4ade80"/><polygon points="1.5,4.6 8,8.2 8,15 1.5,11.4" fill="#15803d"/><polygon points="14.5,4.6 8,8.2 8,15 14.5,11.4" fill="#166534"/></svg>
+            <span>Minetest 5.9 — 4K PBR Modpack (OpenGL)</span>
+          </span>
+          <div style="display:flex;gap:4px;">
+            <button class="win-ctrl-btn" id="mtMaxBtn" type="button" title="切换全屏">□</button>
+            <button class="win-ctrl-btn" id="closeMtBtn" type="button" title="关闭游戏">✕</button>
           </div>
         </div>
-
-        <div class="story-pill">
-          <span class="story-dot" id="storyDot"></span>
-          <span id="storyText">准备演示：42.8 GB Minetest 4K Mod 整合包...</span>
-        </div>
-
-        <div class="desktop-area" id="desktopArea">
-          <!-- Primary Window -->
-          <div class="win primary-center" id="winPrimary">
-            <div class="win-titlebar">
-              <div class="win-title-left">
-                <div class="mac-lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
-                <div class="win-tab" id="pTab"></div>
-              </div>
-              <div class="win-ctrls"><span>—</span><span>□</span><span>✕</span></div>
-            </div>
-            <div class="win-addr" id="pAddrWrap">
-              <span class="win-arrows">← → ↑</span>
-              <div class="win-crumb" id="pCrumb"></div>
-            </div>
-            <div class="win-body" id="pBody"></div>
-            <div class="win-footer" id="pFooter"></div>
-          </div>
-
-          <!-- Secondary Pop-out Mounted Window -->
-          <div class="win secondary-hidden" id="winSecondary">
-            <div class="win-titlebar">
-              <div class="win-title-left">
-                <div class="mac-lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
-                <div class="win-tab" id="sTab"></div>
-              </div>
-              <div class="win-ctrls"><span>—</span><span>□</span><span>✕</span></div>
-            </div>
-            <div class="win-addr">
-              <span class="win-arrows">← → ↑</span>
-              <div class="win-crumb" id="sCrumb"></div>
-            </div>
-            <div class="win-body" id="sBody"></div>
-            <div class="win-footer" id="sFooter"></div>
-          </div>
-
-          <!-- Scene 1 Overlay: Traditional Unzip PiP -->
-          <div class="pop-unzip" id="popUnzip">
-            <div class="pop-head">
-              <span>⏳ 传统解压 — Minetest_4K_Modpack_42GB.zip</span>
-              <button class="pop-close" id="closeUnzipBtn" type="button" title="关闭">✕</button>
-            </div>
-            <div class="unzip-body">
-              <div class="unzip-top">
-                <span style="color:#e2e8f0;font-weight:500;">已完成 <span id="unzipPctText" class="unzip-pct">14%</span></span>
-                <span style="font-family:var(--mono);font-size:10.8px;color:#fbbf24;">剩余约 14 分 18 秒</span>
-              </div>
-              <div class="unzip-bar"><div class="unzip-fill" id="unzipFill"></div></div>
-              <div class="unzip-meta">
-                <span>已写入硬盘：<strong style="color:#fca5a5;" id="unzipWrittenText">6.1 GB</strong> / 42.8 GB</span>
-                <span>48,900 个小文件卡 I/O</span>
-              </div>
+        <div class="mt-viewport">
+          <button class="mt-fs-toggle" id="mtExitFsBtn" type="button">缩回窗口</button>
+          <canvas id="mtCanvas"></canvas>
+          <div class="mt-splash" id="mtSplash">
+            <div class="mt-logo-wrap">
+              <svg width="74" height="74" viewBox="0 0 64 64" fill="none">
+                <polygon points="32,6 56,19 32,32 8,19" fill="#4ade80"/>
+                <polygon points="8,19 32,32 32,58 8,45" fill="#15803d"/>
+                <polygon points="56,19 32,32 32,58 56,45" fill="#0f5132"/>
+                <polygon points="32,6 56,19 32,32 8,19" stroke="#bbf7d0" stroke-width="1.4"/>
+              </svg>
+              <div class="mt-brand">MINETEST</div>
+              <div class="mt-sub">Loading 328 mods &amp; 4K PBR textures...</div>
+              <div class="mt-loadbar"><div class="mt-loadfill"></div></div>
             </div>
           </div>
-
-          <!-- Scene 1 Overlay: FULLSCREEN MINETEST GAME -->
-          <div class="pop-minetest" id="popMinetest">
-            <div class="mt-viewport">
-              <button class="mt-fs-exit" id="closeMtBtn" type="button" title="退出全屏">ESC · 退出全屏</button>
-              <canvas id="mtCanvas"></canvas>
-              <div class="mt-splash" id="mtSplash">
-                <div class="mt-logo-wrap">
-                  <svg width="76" height="76" viewBox="0 0 64 64" fill="none">
-                    <polygon points="32,6 56,19 32,32 8,19" fill="#4ade80"/>
-                    <polygon points="8,19 32,32 32,58 8,45" fill="#15803d"/>
-                    <polygon points="56,19 32,32 32,58 56,45" fill="#0f5132"/>
-                    <polygon points="32,6 56,19 32,32 8,19" stroke="#bbf7d0" stroke-width="1.4"/>
-                  </svg>
-                  <div class="mt-brand">MINETEST</div>
-                  <div class="mt-sub">Loading 328 mods &amp; 4K PBR textures...</div>
-                  <div class="mt-loadbar"><div class="mt-loadfill"></div></div>
-                </div>
-              </div>
-              <div class="mt-menu" id="mtMenu">
-                <div class="mt-menu-title">MINETEST</div>
-                <div class="mt-menu-ver">5.9.0 · 328 Mods Active · 4K PBR Shaders</div>
-                <div class="mt-btns">
-                  <button class="mt-btn primary" id="mtPlayBtn" type="button">▶ 进入世界 (mega_survival)</button>
-                  <button class="mt-btn" type="button">多人联机服务器</button>
-                  <button class="mt-btn" type="button">Mod 与材质包 (328)</button>
-                </div>
-                <div class="mt-hud">OpenGL 4.6 · 60 FPS · World: mega_survival (14.2 GB)</div>
-              </div>
+          <div class="mt-menu" id="mtMenu">
+            <div class="mt-menu-title">MINETEST</div>
+            <div class="mt-menu-ver">5.9.0 · 328 Mods Active · 4K PBR Shaders</div>
+            <div class="mt-btns">
+              <button class="mt-btn primary" id="mtPlayBtn" type="button">▶ 进入世界 (mega_survival)</button>
+              <button class="mt-btn" type="button">多人联机服务器</button>
+              <button class="mt-btn" type="button">Mod 与材质包 (328)</button>
             </div>
-          </div>
-
-          <!-- Scene 2 Optional Preview: Quick-Mount URL Dialog -->
-          <div class="pop-url-dialog" id="popUrlDialog">
-            <div class="pop-head">
-              <span>⚡ PlyFS 快速挂载（空白处右键 / 托盘入口预览）</span>
-              <button class="pop-close" id="closeUrlDlgBtn" type="button" title="关闭">✕</button>
-            </div>
-            <div class="url-dlg-body">
-              <span class="url-dlg-tag">当前 CLI 已支持 · 桌面右键弹窗规划于下个版本</span>
-              <div style="font-size:12.5px;color:#cbd5e1;">粘贴任意远程压缩包网址或本地镜像路径，一键挂盘并弹出文件夹：</div>
-              <input class="url-input-mock" id="urlDlgInput" type="text" value="https://cdn.example.org/minetest-4k-42gb.zip" aria-label="远程网址或路径">
-              <div class="url-dlg-actions">
-                <button class="ctrl-btn" id="cancelUrlDlgBtn" type="button">关闭</button>
-                <button class="win-action-btn ok" id="confirmUrlDlgBtn" type="button">⚡ 一键挂载</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Authentic Win11 Frosted Right-Click Context Menu -->
-          <div class="ctx-menu" id="ctxMenu">
-            <div class="ctx-item"><span>打开</span><span style="color:#64748b;font-size:11px;">Enter</span></div>
-            <div class="ctx-sep"></div>
-            <div class="ctx-item plyfs-item" id="ctxPlyfsItem">
-              <span id="ctxPlyfsLabel">⚡ 使用 PlyFS 挂载到旁边</span>
-              <span class="ctx-badge">0 B</span>
-            </div>
-            <div class="ctx-item"><span>使用 PlyFS 挂载为盘符 M:</span></div>
-            <div class="ctx-sep"></div>
-            <div class="ctx-item" style="color:#64748b;"><span>全部解压缩...（预计 14 分钟）</span></div>
-            <div class="ctx-item"><span>属性</span></div>
-          </div>
-
-          <div class="chain-toast" id="chainToast"></div>
-        </div>
-
-        <!-- Authentic Win11 Task View / macOS Mission Control Overlay -->
-        <div class="taskview-backdrop" id="tvBackdrop"></div>
-        <div class="taskview-strip" id="tvStrip">
-          <div class="tv-strip-head">
-            <strong id="tvStripTitle">多虚拟桌面视图（点击任意桌面立即切换）</strong>
-            <span style="font-family:var(--mono);font-size:10.5px;">Esc 或点击空白处返回</span>
-          </div>
-          <div class="tv-grid" id="tvGrid"></div>
-        </div>
-
-        <!-- Global OS Mouse Cursor + Click Ripple (can move over windows, taskbar & Task View!) -->
-        <div class="click-ripple" id="clickRipple"></div>
-        <svg class="os-cursor" id="osCursor" viewBox="0 0 24 24" fill="none">
-          <path d="M4 2.5L4 19.5L8.6 15.2L11.8 21.5L14.3 20.2L11.1 13.9L17.4 13.9L4 2.5Z" fill="#ffffff" stroke="#0b0f19" stroke-width="1.6" stroke-linejoin="round"/>
-        </svg>
-
-        <!-- Windows 11 Frosted Taskbar -->
-        <div class="taskbar">
-          <div class="tb-monitor">
-            <span class="tb-mon-dot"></span>
-            <span id="tbMonText">DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span></span>
-          </div>
-          <div class="tb-center">
-            <div class="tb-icon" title="Start">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="#38bdf8"><rect x="1" y="1" width="6.3" height="6.3" rx="1"/><rect x="8.7" y="1" width="6.3" height="6.3" rx="1"/><rect x="1" y="8.7" width="6.3" height="6.3" rx="1"/><rect x="8.7" y="8.7" width="6.3" height="6.3" rx="1"/></svg>
-            </div>
-            <!-- Iconic Win11 Task View Double-Square Button -->
-            <button class="tb-icon" id="tbTaskView" type="button" title="任务视图：切换虚拟桌面">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="8.5" height="8" rx="1.5" stroke="#cbd5e1" stroke-width="1.4"/><rect x="5.8" y="5.5" width="8.5" height="8" rx="1.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/></svg>
-            </button>
-            <div class="tb-icon open" id="tbExplorer" title="文件资源管理器">
-              <svg width="17" height="17" viewBox="0 0 16 16" fill="#fbbf24"><path d="M1.5 2.5A1.5 1.5 0 0 0 0 4v8a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 12V5.5A1.5 1.5 0 0 0 14.5 4H7.6L6.3 2.7A1.5 1.5 0 0 0 5.2 2.5H1.5Z"/></svg>
-            </div>
-            <div class="tb-icon" id="tbTerminal" title="Windows Terminal">
-              <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:#e2e8f0;">&gt;_</span>
-            </div>
-            <div class="tb-icon" id="tbMounted" title="PlyFS 虚拟挂载窗口">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="#38bdf8"><path d="M1.5 2.5A1.5 1.5 0 0 0 0 4v8a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 12V5.5A1.5 1.5 0 0 0 14.5 4H7.6L6.3 2.7A1.5 1.5 0 0 0 5.2 2.5H1.5Z"/></svg>
-            </div>
-            <div class="tb-icon" id="tbGame" title="Minetest 5.9">
-              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><polygon points="8,1 14.5,4.6 8,8.2 1.5,4.6" fill="#4ade80"/><polygon points="1.5,4.6 8,8.2 8,15 1.5,11.4" fill="#15803d"/><polygon points="14.5,4.6 8,8.2 8,15 14.5,11.4" fill="#166534"/></svg>
-            </div>
-          </div>
-          <div class="tb-tray">
-            <span class="tb-desk-badge" id="winDeskBadge" title="打开任务视图切换虚拟桌面">桌面 1/4 ▴</span>
-            <span>05:14</span>
-          </div>
-        </div>
-
-        <!-- macOS Floating Dock -->
-        <div class="mac-dock">
-          <div class="tb-icon open" title="Finder">
-            <svg width="17" height="17" viewBox="0 0 16 16" fill="#38bdf8"><rect x="1.5" y="1.5" width="13" height="13" rx="3"/></svg>
-          </div>
-          <button class="tb-icon" id="macMissionBtn" type="button" title="Mission Control：切换桌面">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="8.5" height="8" rx="1.5" stroke="#cbd5e1" stroke-width="1.4"/><rect x="5.8" y="5.5" width="8.5" height="8" rx="1.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/></svg>
-          </button>
-          <div class="tb-icon open" title="Terminal">
-            <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:#e2e8f0;">&gt;_</span>
-          </div>
-          <div class="tb-icon" id="macDockGame" title="Minetest">
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><polygon points="8,1 14.5,4.6 8,8.2 1.5,4.6" fill="#4ade80"/><polygon points="1.5,4.6 8,8.2 8,15 1.5,11.4" fill="#15803d"/><polygon points="14.5,4.6 8,8.2 8,15 14.5,11.4" fill="#166534"/></svg>
+            <div class="mt-hud">OpenGL 4.6 · 60 FPS · World: mega_survival (14.2 GB)</div>
           </div>
         </div>
       </div>
-    </section>
 
-    <!-- Winc-inspired Measured Ruler Cards -->
+      <!-- Win11 Frosted Right-Click Context Menu -->
+      <div class="ctx-menu" id="ctxMenu">
+        <div class="ctx-item"><span>打开</span><span style="color:#64748b;font-size:11px;">Enter</span></div>
+        <div class="ctx-sep"></div>
+        <div class="ctx-item plyfs-item" id="ctxPlyfsItem">
+          <span id="ctxPlyfsLabel">⚡ 使用 PlyFS 挂载到旁边</span>
+          <span class="ctx-badge">0 B</span>
+        </div>
+        <div class="ctx-item"><span>使用 PlyFS 挂载为盘符 M:</span></div>
+        <div class="ctx-sep"></div>
+        <div class="ctx-item" style="color:#64748b;"><span>全部解压缩...（预计 14 分钟）</span></div>
+        <div class="ctx-item"><span>属性</span></div>
+      </div>
+    </div>
+
+    <div class="chain-toast" id="chainToast"></div>
+
+    <!-- Authentic Task View / Mission Control Overlay (Copy stays steady, windows zoom back!) -->
+    <div class="taskview-backdrop" id="tvBackdrop"></div>
+    <div class="taskview-strip" id="tvStrip">
+      <div class="tv-inner">
+        <div class="tv-strip-head">
+          <strong id="tvStripTitle">Windows 任务视图 · 点击任意虚拟桌面切换</strong>
+          <span style="font-family:var(--mono);font-size:10.5px;">Esc 或点击空白处返回</span>
+        </div>
+        <div class="tv-grid" id="tvGrid"></div>
+      </div>
+    </div>
+
+    <!-- Global Animated OS Mouse Cursor + Click Ripple -->
+    <div class="click-ripple" id="clickRipple"></div>
+    <svg class="os-cursor" id="osCursor" viewBox="0 0 24 24" fill="none">
+      <path d="M4 2.5L4 19.5L8.6 15.2L11.8 21.5L14.3 20.2L11.1 13.9L17.4 13.9L4 2.5Z" fill="#ffffff" stroke="#0b0f19" stroke-width="1.6" stroke-linejoin="round"/>
+    </svg>
+
+    <!-- Bottom Frosted Taskbar (Win11) / Floating Dock (macOS) -->
+    <div class="taskbar">
+      <div class="tb-monitor">
+        <span class="tb-mon-dot"></span>
+        <span id="tbMonText">DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span></span>
+      </div>
+      <div class="tb-center">
+        <div class="tb-icon" title="Start">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#38bdf8"><rect x="1" y="1" width="6.3" height="6.3" rx="1"/><rect x="8.7" y="1" width="6.3" height="6.3" rx="1"/><rect x="1" y="8.7" width="6.3" height="6.3" rx="1"/><rect x="8.7" y="8.7" width="6.3" height="6.3" rx="1"/></svg>
+        </div>
+        <button class="tb-icon" id="tbTaskView" type="button" title="任务视图：切换虚拟桌面">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1.5" y="2.5" width="8.5" height="8" rx="1.5" stroke="#cbd5e1" stroke-width="1.4"/><rect x="5.8" y="5.5" width="8.5" height="8" rx="1.5" fill="#1e293b" stroke="#38bdf8" stroke-width="1.4"/></svg>
+        </button>
+        <div class="tb-icon open" id="tbExplorer" title="文件资源管理器">
+          <svg width="17" height="17" viewBox="0 0 16 16" fill="#fbbf24"><path d="M1.5 2.5A1.5 1.5 0 0 0 0 4v8a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 12V5.5A1.5 1.5 0 0 0 14.5 4H7.6L6.3 2.7A1.5 1.5 0 0 0 5.2 2.5H1.5Z"/></svg>
+        </div>
+        <div class="tb-icon" id="tbTerminal" title="Terminal">
+          <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:#e2e8f0;">&gt;_</span>
+        </div>
+        <div class="tb-icon" id="tbGame" title="Minetest 5.9">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><polygon points="8,1 14.5,4.6 8,8.2 1.5,4.6" fill="#4ade80"/><polygon points="1.5,4.6 8,8.2 8,15 1.5,11.4" fill="#15803d"/><polygon points="14.5,4.6 8,8.2 8,15 14.5,11.4" fill="#166534"/></svg>
+        </div>
+      </div>
+      <div class="tb-tray">
+        <span class="tb-desk-badge" id="winDeskBadge" title="打开任务视图切换虚拟桌面">桌面 1/4 ▴</span>
+        <span>21:24</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Below-fold Measured Rulers (Normal vertical scroll, never hijacked!) -->
+  <main class="wrap">
     <section class="bench-section">
       <div class="sec-eyebrow">MEASURED, NOT CLAIMED</div>
       <div class="sec-head">
@@ -955,7 +913,7 @@
     </section>
 
     <footer>
-      <span>Ply Labs · PlyFS v0.7.2 · 任务视图切屏交互原型 v5（独立预览页）</span>
+      <span>Ply Labs · PlyFS · 无边界可拖拽桌面预览 v6（独立预览页）</span>
       <a href="../">← 返回当前线上首页</a>
     </footer>
   </main>
@@ -967,8 +925,9 @@
       let unzipInterval = null;
       let mtRaf = null;
       let curIdx = 0;
-      let guidedIntroActive = true; // Plays Desktop 1 -> Guided Task View click -> Desktop 2 -> STOPS CALMLY!
-      let continuousTour = false;   // Optional user-toggled tour (OFF by default)
+      let topZ = 38;
+      let guidedIntroActive = true;
+      let continuousTour = false;
       let chaosBroken = false;
 
       function detectOS() {
@@ -1003,10 +962,10 @@
       };
 
       const DESKTOPS = [
-        { id: 'minetest', short: 'Minetest 免解压直玩', sub: '42.8 GB · 0 B 写入', thumbCls: 't1', badge: '全屏游戏中', run: playMinetest },
-        { id: 'urlmount', short: '远程网址挂盘',       sub: 'HTTP Range 0.4 MB',  thumbCls: 't2', badge: 'M: / Volumes', run: playUrlMount },
-        { id: 'multifs',  short: '多文件系统穿透',     sub: 'QCOW2 / EROFS / APFS', thumbCls: 't3', badge: '28+ 引擎', run: playMultiFs },
-        { id: 'cowgit',   short: 'CowGit AI 沙盒',     sub: '0.08 s 瞬时回滚',     thumbCls: 't4', badge: 'PLYSLAB3', run: playCowGit }
+        { id: 'minetest', short: 'Minetest 免解压直玩', sub: '单窗原位秒挂 · 0 B 写入', thumbCls: 't1', badge: 'Minetest 5.9', run: playMinetest },
+        { id: 'urlmount', short: '远程网址挂盘',       sub: 'HTTP Range 0.4 MB',      thumbCls: 't2', badge: 'M: / Volumes', run: playUrlMount },
+        { id: 'multifs',  short: '多文件系统穿透',     sub: 'QCOW2 / EROFS / APFS',   thumbCls: 't3', badge: '28+ 引擎',     run: playMultiFs },
+        { id: 'cowgit',   short: 'CowGit AI 沙盒',     sub: '0.08 s 瞬时回滚',         thumbCls: 't4', badge: 'PLYSLAB3',     run: playCowGit }
       ];
 
       const ICON_FOLDER = '<svg width="15" height="15" viewBox="0 0 16 16" fill="#fbbf24"><path d="M1.5 2.5A1.5 1.5 0 0 0 0 4v8a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 16 12V5.5A1.5 1.5 0 0 0 14.5 4H7.6L6.3 2.7A1.5 1.5 0 0 0 5.2 2.5H1.5Z"/></svg>';
@@ -1023,38 +982,93 @@
         if (mtRaf) { cancelAnimationFrame(mtRaf); mtRaf = null; }
       }
       function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+      function bringToFront(el) { topZ += 1; el.style.zIndex = topZ; }
 
       function stopAutomation() {
         guidedIntroActive = false;
-        if (continuousTour) {
-          continuousTour = false;
-          updateTourBtn();
-        }
+        if (continuousTour) { continuousTour = false; updateTourBtn(); }
       }
-
       function updateTourBtn() {
         const b = $('tourBtn');
         b.classList.toggle('playing', continuousTour);
         b.textContent = continuousTour ? '⏸ 停止巡展' : '▶ 连续巡展';
       }
-
       function setStory(txt, mode) {
         $('storyText').textContent = txt;
         $('storyDot').className = 'story-dot' + (mode ? ' ' + mode : '');
       }
-
       function setMonitor(html) {
         $('tbMonText').innerHTML = html;
         $('topMonText').innerHTML = html;
       }
+      function showToast(txt) { const t = $('chainToast'); t.textContent = txt; t.classList.add('show'); }
+      function hideToast() { $('chainToast').classList.remove('show'); }
+
+      // Real Pointer-Events Window Dragging (can drag freely OVER hero title!)
+      function initDragging() {
+        const stage = $('windowsStage');
+        document.querySelectorAll('[data-drag]').forEach(handle => {
+          const win = $(handle.dataset.drag);
+          win.addEventListener('pointerdown', () => bringToFront(win));
+          handle.addEventListener('pointerdown', (e) => {
+            if (e.target.closest('button') || win.classList.contains('fullscreen') || window.innerWidth <= 820) return;
+            stopAutomation();
+            bringToFront(win);
+            const sr = stage.getBoundingClientRect();
+            const wr = win.getBoundingClientRect();
+            const offsetX = e.clientX - wr.left;
+            const offsetY = e.clientY - wr.top;
+            win.style.bottom = 'auto';
+            win.style.right = 'auto';
+            win.style.left = (wr.left - sr.left) + 'px';
+            win.style.top = (wr.top - sr.top) + 'px';
+            win.classList.add('dragging');
+            handle.setPointerCapture(e.pointerId);
+
+            function onMove(ev) {
+              const nx = Math.max(-wr.width + 120, Math.min(sr.width - 120, ev.clientX - sr.left - offsetX));
+              const ny = Math.max(8, Math.min(sr.height - 46, ev.clientY - sr.top - offsetY));
+              win.style.left = nx + 'px';
+              win.style.top = ny + 'px';
+            }
+            function onUp() {
+              win.classList.remove('dragging');
+              handle.removeEventListener('pointermove', onMove);
+              handle.removeEventListener('pointerup', onUp);
+            }
+            handle.addEventListener('pointermove', onMove);
+            handle.addEventListener('pointerup', onUp);
+          });
+        });
+      }
+
+      // Compute exact element center relative to #heroDesktop so cursor ALWAYS hits the bullseye!
+      function moveCursorToEl(el, dx = 0, dy = 0) {
+        const dr = $('heroDesktop').getBoundingClientRect();
+        const er = el.getBoundingClientRect();
+        const x = er.left - dr.left + er.width * 0.5 + dx;
+        const y = er.top - dr.top + er.height * 0.5 + dy;
+        const c = $('osCursor');
+        c.style.left = x + 'px';
+        c.style.top = y + 'px';
+        c.classList.add('show');
+        return { x, y };
+      }
+      function hideCursor() { $('osCursor').classList.remove('show'); }
+      function clickAtPx(x, y) {
+        const r = $('clickRipple');
+        r.style.left = x + 'px';
+        r.style.top = y + 'px';
+        r.classList.remove('pop');
+        void r.offsetWidth;
+        r.classList.add('pop');
+      }
 
       function updateDeskUI() {
         const cfg = OS_CFG[curOS];
-        const d = DESKTOPS[curIdx];
-        $('stageCurLabel').textContent = `当前：${cfg.deskPrefix} ${curIdx + 1} · ${d.short}`;
         $('winDeskBadge').textContent = `${cfg.deskPrefix} ${curIdx + 1}/${DESKTOPS.length} ▴`;
         $('topDeskBadge').textContent = `${cfg.deskPrefix} ${curIdx + 1}/${DESKTOPS.length} ▾`;
-        $('tvStripTitle').textContent = `${cfg.tvName} · 点击任意桌面切换`;
+        $('tvStripTitle').textContent = `${cfg.tvName} · 点击任意虚拟桌面切换`;
         document.querySelectorAll('.tv-card').forEach((c, i) => {
           c.classList.toggle('active', i === curIdx);
           c.classList.remove('sim-hover');
@@ -1063,35 +1077,12 @@
 
       function applyOS(os) {
         curOS = os;
-        $('desktopStage').setAttribute('data-os', os);
+        $('heroDesktop').setAttribute('data-os', os);
         document.querySelectorAll('.os-pill').forEach(b => b.classList.toggle('active', b.dataset.os === os));
         $('topbarLeft').innerHTML = OS_CFG[os].topbarHtml;
         updateDeskUI();
       }
 
-      // Coordinates relative to .desktop-frame
-      function moveCursor(xPct, yPct, show = true) {
-        const c = $('osCursor');
-        c.style.left = xPct + '%';
-        c.style.top = yPct + '%';
-        c.classList.toggle('show', show);
-      }
-
-      function clickAt(xPct, yPct) {
-        const r = $('clickRipple');
-        r.style.left = xPct + '%';
-        r.style.top = yPct + '%';
-        r.classList.remove('pop');
-        void r.offsetWidth;
-        r.classList.add('pop');
-      }
-
-      function showToast(txt) { const t = $('chainToast'); t.textContent = txt; t.classList.add('show'); }
-      function hideToast() { $('chainToast').classList.remove('show'); }
-
-      // ============================================================
-      // TASK VIEW / MISSION CONTROL OVERLAY
-      // ============================================================
       function renderTaskViewCards() {
         const grid = $('tvGrid');
         grid.innerHTML = '';
@@ -1099,11 +1090,9 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'tv-card' + (idx === curIdx ? ' active' : '');
-          card.dataset.idx = idx;
           card.innerHTML = `
             <div class="tv-thumb ${d.thumbCls}">
               <div class="tv-mini-win"></div>
-              <div class="tv-mini-win accent"></div>
               <span class="tv-mini-badge">${d.badge}</span>
             </div>
             <div class="tv-title">${idx + 1}. ${d.short}</div>
@@ -1111,68 +1100,57 @@
           `;
           card.addEventListener('click', (e) => {
             if (e.isTrusted) stopAutomation();
-            selectDesktopFromTaskView(idx);
+            selectDesktop(idx);
           });
           grid.appendChild(card);
         });
       }
 
       function setTaskView(open) {
-        $('desktopStage').classList.toggle('taskview-open', open);
+        $('heroDesktop').classList.toggle('taskview-open', open);
         $('tbTaskView').classList.toggle('tv-active', open);
-        $('macMissionBtn').classList.toggle('tv-active', open);
       }
 
-      function selectDesktopFromTaskView(targetIdx) {
+      function selectDesktop(idx) {
         setTaskView(false);
         clearTimers();
-        curIdx = targetIdx;
+        curIdx = idx;
         updateDeskUI();
         at(220, () => DESKTOPS[curIdx].run());
       }
 
-      // Authentic Guided Task View Switch (Mouse clicks Task View -> Strip slides up -> Mouse clicks target card!)
-      function runSimulatedTaskViewSwitch(targetIdx, finalStopMessage) {
-        const isWin = curOS === 'win';
-        const tvX = isWin ? 46.2 : (curOS === 'mac' ? 47.8 : 92);
-        const tvY = isWin ? 95.6 : (curOS === 'mac' ? 94.5 : 2.5);
-
-        // 1. Move cursor down to Task View button on taskbar (highlight only AFTER arrival)
+      // Guided Task View switch: cursor arrives FIRST, THEN highlights, THEN clicks!
+      function runSimulatedTaskViewSwitch(targetIdx, isGuidedFinal) {
+        const triggerEl = curOS === 'linux' ? $('topDeskBadge') : $('tbTaskView');
         setStory(`打开 ${OS_CFG[curOS].tvName}，切换到桌面 ${targetIdx + 1}...`);
-        moveCursor(tvX, tvY, true);
+        const p1 = moveCursorToEl(triggerEl);
 
         at(720, () => {
-          $('tbTaskView').classList.add('tv-pulse');
+          if (curOS !== 'linux') $('tbTaskView').classList.add('tv-pulse');
         });
-
-        // 2. Click Task View -> desktop zooms out + 4 thumbnails rise from bottom!
-        at(960, () => {
-          clickAt(tvX, tvY);
+        at(1000, () => {
+          clickAtPx(p1.x, p1.y);
           $('tbTaskView').classList.remove('tv-pulse');
           setTaskView(true);
         });
 
-        // 3. Glide cursor onto target desktop thumbnail card (highlight ONLY AFTER cursor arrives)
-        const cardX = 14 + targetIdx * 24;
-        const cardY = 79;
-        at(1680, () => {
-          moveCursor(cardX, cardY, true);
+        let p2 = null;
+        at(1580, () => {
+          const card = document.querySelectorAll('.tv-card')[targetIdx];
+          if (card) p2 = moveCursorToEl(card);
         });
-        at(2400, () => {
-          const cards = document.querySelectorAll('.tv-card');
-          cards.forEach((c, i) => c.classList.toggle('sim-hover', i === targetIdx));
+        at(2320, () => {
+          document.querySelectorAll('.tv-card').forEach((c, i) => c.classList.toggle('sim-hover', i === targetIdx));
         });
-
-        // 4. Click target desktop card -> zoom back in and play!
-        at(2860, () => {
-          clickAt(cardX, cardY);
-          moveCursor(cardX, cardY, false);
+        at(2760, () => {
+          if (p2) clickAtPx(p2.x, p2.y);
+          hideCursor();
           document.querySelectorAll('.tv-card').forEach(c => c.classList.remove('sim-hover'));
           setTaskView(false);
           clearTimers();
           curIdx = targetIdx;
           updateDeskUI();
-          at(260, () => DESKTOPS[curIdx].run(finalStopMessage));
+          at(260, () => DESKTOPS[curIdx].run(isGuidedFinal));
         });
       }
 
@@ -1214,41 +1192,40 @@
 
       function resetWindows(isTerminalPrimary) {
         setTaskView(false);
-        $('winPrimary').className = 'win primary-center';
-        $('winSecondary').className = 'win secondary-hidden';
-        $('popUnzip').classList.remove('show');
-        $('popMinetest').classList.remove('show');
-        $('popUrlDialog').classList.remove('show');
+        $('heroDesktop').classList.remove('game-fullscreen');
+        const p = $('winPrimary'), s = $('winSecondary'), mt = $('popMinetest'), uz = $('popUnzip');
+        [p, s, mt, uz].forEach(el => { el.style.left = ''; el.style.top = ''; el.style.bottom = ''; el.style.right = ''; });
+        p.className = 'win anim-pop';
+        p.style.zIndex = 20;
+        s.className = 'win hidden-win';
+        s.style.zIndex = 24;
+        mt.className = 'pop-minetest';
+        uz.className = 'pop-unzip';
         $('pAddrWrap').style.display = isTerminalPrimary ? 'none' : 'flex';
+        $('pBackBtn').disabled = true;
         $('ctxMenu').classList.remove('show');
         $('ctxPlyfsItem').classList.remove('hover');
         hideToast();
-        moveCursor(66, 70, false);
+        hideCursor();
         $('tbExplorer').classList.toggle('open', !isTerminalPrimary);
         $('tbTerminal').classList.toggle('open', isTerminalPrimary);
-        $('tbMounted').classList.remove('open');
         $('tbGame').classList.remove('open');
-        $('macDockGame').classList.remove('open');
       }
 
-      // Live Fullscreen 3D Isometric Voxel Canvas
+      // Live 3D Isometric Voxel Canvas (auto-resizes smoothly between fullscreen & windowed!)
       function startVoxelCanvas() {
         const canvas = $('mtCanvas');
         if (!canvas) return;
-        const rect = canvas.getBoundingClientRect();
-        const w = Math.max(480, Math.floor(rect.width || 960));
-        const h = Math.max(280, Math.floor(rect.height || 480));
-        canvas.width = w; canvas.height = h;
         const ctx = canvas.getContext('2d');
         let t = 0;
 
-        const cols = 20, rows = 14, grid = [];
+        const cols = 19, rows = 13, grid = [];
         for (let r = 0; r < rows; r++) {
           const row = [];
           for (let c = 0; c < cols; c++) {
-            const dx = (c - cols / 2) / 6.2, dy = (r - rows / 2) / 4.8;
+            const dx = (c - cols / 2) / 6, dy = (r - rows / 2) / 4.6;
             const d = Math.sqrt(dx * dx + dy * dy);
-            row.push(Math.max(0, Math.round(3.6 - d * 2.1 + Math.sin(c * 0.9) * 0.7 + Math.cos(r * 1.1) * 0.6)));
+            row.push(Math.max(0, Math.round(3.5 - d * 2.1 + Math.sin(c * 0.9) * 0.7 + Math.cos(r * 1.1) * 0.6)));
           }
           grid.push(row);
         }
@@ -1262,35 +1239,40 @@
 
         function frame() {
           t += 0.015;
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(360, Math.floor(rect.width || 750));
+          const h = Math.max(240, Math.floor(rect.height || 400));
+          if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
           const sky = ctx.createLinearGradient(0, 0, 0, h);
           sky.addColorStop(0, '#0f294a'); sky.addColorStop(0.52, '#2563eb'); sky.addColorStop(1, '#38bdf8');
           ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h);
 
           const sunX = w * 0.78 + Math.sin(t * 0.3) * 14, sunY = h * 0.22;
-          const sg = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 72);
+          const sg = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 70);
           sg.addColorStop(0, 'rgba(254, 240, 138, 0.95)'); sg.addColorStop(0.4, 'rgba(251, 191, 36, 0.35)'); sg.addColorStop(1, 'rgba(251, 191, 36, 0)');
           ctx.fillStyle = sg; ctx.fillRect(sunX - 75, sunY - 75, 150, 150);
 
           ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
           for (let i = 0; i < 4; i++) {
-            const cx = ((t * 18 + i * 210) % (w + 140)) - 70, cy = 28 + (i % 2) * 30;
-            ctx.fillRect(cx, cy, 68, 13); ctx.fillRect(cx + 14, cy - 8, 36, 8);
+            const cx = ((t * 18 + i * 200) % (w + 140)) - 70, cy = 24 + (i % 2) * 28;
+            ctx.fillRect(cx, cy, 62, 12); ctx.fillRect(cx + 12, cy - 7, 34, 7);
           }
 
-          const s = Math.min(w, h) * 0.056;
-          const ox = w * 0.5 + Math.sin(t * 0.5) * 18, oy = h * 0.36 + Math.cos(t * 0.38) * 5;
+          const s = Math.min(w, h) * 0.058;
+          const ox = w * 0.5 + Math.sin(t * 0.5) * 16, oy = h * 0.37 + Math.cos(t * 0.38) * 4;
           for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
               const ht = grid[r][c];
               const ix = ox + (c - r) * s * 0.86, iy = oy + (c + r) * s * 0.48;
               if (ht === 0) {
-                drawCube(ix, iy + Math.sin(t * 2 + c + r) * 1.4, s, '#38bdf8', '#0284c7', '#0369a1');
+                drawCube(ix, iy + Math.sin(t * 2 + c + r) * 1.3, s, '#38bdf8', '#0284c7', '#0369a1');
               } else {
                 for (let z = 0; z < ht; z++) {
                   const isTop = z === ht - 1;
                   drawCube(ix, iy - z * s * 0.82, s, isTop ? (ht >= 4 ? '#f1f5f9' : '#4ade80') : '#92400e', isTop ? (ht >= 4 ? '#cbd5e1' : '#16a34a') : '#78350f', isTop ? (ht >= 4 ? '#94a3b8' : '#15803d') : '#451a03');
                 }
-                if ((c === 8 && r === 5) || (c === 12 && r === 7) || (c === 7 && r === 9)) {
+                if ((c === 8 && r === 5) || (c === 11 && r === 7) || (c === 6 && r === 8)) {
                   const ty = iy - ht * s * 0.82;
                   drawCube(ix, ty, s * 0.72, '#92400e', '#78350f', '#451a03');
                   drawCube(ix, ty - s * 0.7, s * 0.9, '#22c55e', '#15803d', '#166534');
@@ -1303,26 +1285,37 @@
         frame();
       }
 
-      function launchMinetestGame() {
-        $('popMinetest').classList.remove('show');
-        $('popUnzip').classList.remove('show');
+      // Option 2 signature: Launch Fullscreen (1.8s shock) -> Smoothly morph to Draggable Window!
+      function launchMinetestHybrid(autoShrinkToWindow = true) {
+        const mt = $('popMinetest');
+        mt.classList.remove('show', 'fullscreen');
+        mt.style.left = ''; mt.style.top = '';
         $('mtSplash').className = 'mt-splash';
         $('mtMenu').className = 'mt-menu';
         $('mtCanvas').className = '';
-        void $('popMinetest').offsetWidth;
+        void mt.offsetWidth;
 
-        $('popMinetest').classList.add('show');
+        bringToFront(mt);
+        mt.classList.add('show', 'fullscreen');
+        $('heroDesktop').classList.add('game-fullscreen');
         $('popUnzip').classList.add('show');
         $('tbGame').classList.add('open');
-        $('macDockGame').classList.add('open');
 
-        at(240, () => $('mtSplash').classList.add('active'));
-        at(2650, () => {
+        at(180, () => $('mtSplash').classList.add('active'));
+        at(1850, () => {
           startVoxelCanvas();
           $('mtCanvas').classList.add('live');
           $('mtSplash').classList.add('fade');
           $('mtMenu').classList.add('show');
         });
+        if (autoShrinkToWindow) {
+          // Morph cleanly from fullscreen into centered draggable window so hero copy & 3-window contrast shine!
+          at(3400, () => {
+            mt.classList.remove('fullscreen');
+            $('heroDesktop').classList.remove('game-fullscreen');
+            setStory('窗口化运行中（可按住标题栏拖拽，可点 □ 再全屏）· 左下角传统解压仍在 16%', 'done');
+          });
+        }
 
         let pct = 14, written = 6.1;
         $('unzipPctText').textContent = pct + '%';
@@ -1343,112 +1336,171 @@
       }
 
       $('closeUnzipBtn').addEventListener('click', () => { stopAutomation(); $('popUnzip').classList.remove('show'); if (unzipInterval) { clearInterval(unzipInterval); unzipInterval = null; } });
-      $('closeMtBtn').addEventListener('click', () => { stopAutomation(); $('popMinetest').classList.remove('show'); $('tbGame').classList.remove('open'); $('macDockGame').classList.remove('open'); if (mtRaf) { cancelAnimationFrame(mtRaf); mtRaf = null; } });
-      $('mtPlayBtn').addEventListener('click', () => { stopAutomation(); $('mtMenu').classList.remove('show'); setStory('已进入 Minetest 世界 · 右上角 ESC 可退出全屏', 'done'); });
+      $('closeMtBtn').addEventListener('click', () => { stopAutomation(); $('popMinetest').classList.remove('show', 'fullscreen'); $('heroDesktop').classList.remove('game-fullscreen'); $('tbGame').classList.remove('open'); if (mtRaf) { cancelAnimationFrame(mtRaf); mtRaf = null; } });
+      $('mtMaxBtn').addEventListener('click', () => { stopAutomation(); $('popMinetest').classList.add('fullscreen'); $('heroDesktop').classList.add('game-fullscreen'); });
+      $('mtExitFsBtn').addEventListener('click', () => { stopAutomation(); $('popMinetest').classList.remove('fullscreen'); $('heroDesktop').classList.remove('game-fullscreen'); });
+      $('mtPlayBtn').addEventListener('click', () => { stopAutomation(); $('mtMenu').classList.remove('show'); });
+      $('sCloseBtn').addEventListener('click', () => { stopAutomation(); $('winSecondary').classList.add('hidden-win'); });
 
       // ============================================================
-      // DESKTOP 1: Minetest 4K Modpack -> Fullscreen Launch -> Guided Task View Switch!
+      // DESKTOP 1: Win = Single-Window In-Place | Mac/Linux = Terminal -> Cascade Finder
       // ============================================================
       function playMinetest() {
         const cfg = OS_CFG[curOS];
         const isWin = curOS === 'win';
-        const exeName = isWin ? 'bin\\minetest.exe' : (curOS === 'mac' ? 'Minetest.app' : 'bin/minetest');
         const sep = cfg.sep;
+        const exeName = isWin ? 'bin\\minetest.exe' : (curOS === 'mac' ? 'Minetest.app' : 'bin/minetest');
 
-        const mountedFiles = [
-          { icon: ICON_MT, name: exeName, tag: '双击启动', tagCls: 'tag-cow', size: '18.6 MB', meta: '按页映射 · 0 B 写入', preview: 'Minetest 5.9 引擎主程序 · 双击直接从 42.8 GB ZIP 内部全屏启动！' },
+        const insideFiles = [
+          { icon: ICON_MT, name: exeName, tag: '双击启动', tagCls: 'tag-cow', size: '18.6 MB', meta: '按页映射 · 0 B 写入', preview: 'Minetest 5.9 引擎主程序 · 双击直接从 42.8 GB ZIP 内部启动！' },
           { icon: ICON_FOLDER, name: `textures${sep}4k_pbr_hd${sep}`, tag: '48,900 文件', tagCls: 'tag-virt', size: '26.4 GB', meta: '按需读取 · 0 B 落盘', preview: '4K PBR 超清材质包（48,900 个碎小贴图）· 免解压直读，不卡 SSD I/O。' },
           { icon: ICON_FOLDER, name: `worlds${sep}mega_survival${sep}`, tag: 'CoW 存档层', tagCls: 'tag-cow', size: '14.2 GB', meta: '改动自动隔离', preview: '超大生存世界存档 · 改动自动写入独立 CoW 层，不破坏原压缩包。' },
           { icon: ICON_FOLDER, name: `mods${sep} (328 个 Mod)`, tag: '免解压直读', tagCls: 'tag-virt', size: '2.2 GB', meta: '0 B 落盘', preview: '328 个社区 Mod 与光影脚本，按需加载。' }
         ];
 
-        $('sTab').innerHTML = ICON_VFOLDER + `<span>Minetest_4K_Modpack (${isWin ? '已挂载' : cfg.mountTarget})</span>`;
-        $('sCrumb').innerHTML = isWin ? '下载 &gt; <strong>Minetest_4K_Modpack（PlyFS 虚拟文件夹）</strong>' : `${cfg.mountTarget} &gt; <strong>Minetest_4K_Modpack</strong>`;
-        const sList = renderFileTable($('sBody'), mountedFiles, null, (f) => { if (f.name === exeName) launchMinetestGame(); });
-        $('sFooter').innerHTML = '<span style="color:var(--green);">● 0.15 s 挂载 · 写入 0 B</span><button class="win-action-btn ok" id="launchMtBtn" type="button">▶ 全屏启动 Minetest</button>';
-        $('launchMtBtn').addEventListener('click', () => { stopAutomation(); launchMinetestGame(); });
-
         if (isWin) {
           resetWindows(false);
-          setStory('桌面 1：42.8 GB Minetest 4K 整合包（48,900 个小文件）');
+          setStory('桌面 1：单窗演示 — 42.8 GB Minetest 4K 整合包（48,900 个小文件）');
           setMonitor('DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span> ｜ 状态：空闲');
-          $('pTab').innerHTML = ICON_FOLDER + '<span>下载</span>';
-          $('pCrumb').innerHTML = cfg.dlCrumb;
 
           const baseFiles = [
             { icon: ICON_ZIP, name: 'Minetest_4K_Modpack_42GB.zip', tag: '48,900 文件', tagCls: 'tag-zip', size: '42.8 GB', meta: '未解压', preview: '传统解压 48,900 个小文件预计耗时 14 分钟以上，且额外占用 42.8 GB 硬盘。' },
-            { icon: ICON_FILE, name: '整合包说明.txt', tag: '本地文件', tagCls: 'tag-virt', size: '3 KB', meta: '本地磁盘', preview: '右键压缩包 -> 选择「使用 PlyFS 挂载到旁边」即可直接全屏启动游戏。' }
+            { icon: ICON_FILE, name: '整合包说明.txt', tag: '本地文件', tagCls: 'tag-virt', size: '3 KB', meta: '本地磁盘', preview: '右键压缩包 -> 选择「使用 PlyFS 挂载到旁边」，原地直接点开文件夹！' }
           ];
-          const pList = renderFileTable($('pBody'), baseFiles);
-          $('pFooter').innerHTML = `<span>2 个项目</span><span>${cfg.dlPath}</span>`;
 
-          at(450, () => moveCursor(44, 31, true));
+          function renderDownloads(withMounted) {
+            $('pTab').innerHTML = ICON_FOLDER + '<span>下载</span>';
+            $('pCrumb').innerHTML = cfg.dlCrumb;
+            $('pBackBtn').disabled = true;
+            const rows = withMounted
+              ? [
+                  baseFiles[0],
+                  { icon: ICON_VFOLDER, name: 'Minetest_4K_Modpack', tag: '已挂载目录', tagCls: 'tag-cow', size: '0 B 占用', fresh: true, meta: '双击进入', preview: '已直接挂载在原压缩包旁边，双击原地进入目录！' },
+                  baseFiles[1]
+                ]
+              : baseFiles;
+            const list = renderFileTable($('pBody'), rows, null, (f) => {
+              if (f.name === 'Minetest_4K_Modpack') enterMountedInPlace();
+            });
+            $('pFooter').innerHTML = withMounted
+              ? '<span style="color:var(--green);">● 已在原目录旁挂载 · 耗时 0.15 s · 写入 0 B</span><span>可按住标题栏拖拽此窗口</span>'
+              : `<span>2 个项目 · ${cfg.dlPath}</span><span>可按住标题栏拖拽此窗口</span>`;
+            return list;
+          }
+
+          function enterMountedInPlace() {
+            $('pTab').innerHTML = ICON_VFOLDER + '<span>Minetest_4K_Modpack (已挂载)</span>';
+            $('pCrumb').innerHTML = '此电脑 &gt; 下载 &gt; <strong>Minetest_4K_Modpack（PlyFS 虚拟文件夹）</strong>';
+            $('pBackBtn').disabled = false;
+            $('pBackBtn').onclick = () => { stopAutomation(); renderDownloads(true); };
+            const list = renderFileTable($('pBody'), insideFiles, null, (f) => {
+              if (f.name === exeName) launchMinetestHybrid(false);
+            });
+            $('pFooter').innerHTML = '<span style="color:var(--green);">● 原位进入 · 0 B 解压写入</span><button class="win-action-btn ok" id="winLaunchBtn" type="button">▶ 启动 Minetest</button>';
+            $('winLaunchBtn').addEventListener('click', () => { stopAutomation(); launchMinetestHybrid(false); });
+            return list;
+          }
+
+          const pList = renderDownloads(false);
+          let pt1, pt2, pt3, pt4, mList, inList;
+
+          // 1. Move to ZIP -> arrive -> right-click
+          at(450, () => { pt1 = moveCursorToEl(pList.querySelector('.file-row'), -120, 0); });
           at(1180, () => {
             pList.querySelector('.file-row').classList.add('selected');
-            clickAt(44, 31);
-            setStory('右键压缩包 → 选择「使用 PlyFS 挂载到旁边」（跳过 14 分钟解压）');
-            const m = $('ctxMenu'); m.style.left = '45%'; m.style.top = '35%';
+            clickAtPx(pt1.x, pt1.y);
+            setStory('右键压缩包 → 选择「使用 PlyFS 挂载到旁边」（单窗原位挂载）');
+            const m = $('ctxMenu');
+            m.style.left = (pt1.x + 8) + 'px';
+            m.style.top = (pt1.y + 4) + 'px';
             $('ctxPlyfsLabel').textContent = '⚡ 使用 PlyFS 挂载到旁边';
             m.classList.add('show');
           });
-          at(1850, () => moveCursor(53, 44, true));
-          at(2560, () => $('ctxPlyfsItem').classList.add('hover'));
-          at(2920, () => {
-            clickAt(53, 44); $('ctxMenu').classList.remove('show');
-            renderFileTable($('pBody'), [
-              baseFiles[0],
-              { icon: ICON_VFOLDER, name: 'Minetest_4K_Modpack', tag: '已挂载目录', tagCls: 'tag-cow', size: '0 B 占用', fresh: true, meta: '已就绪', preview: '已直接挂载在原压缩包旁边。' },
-              baseFiles[1]
-            ]);
-            $('pFooter').innerHTML = '<span>3 个项目</span><span style="color:var(--green);">已挂载到旁边</span>';
-            $('winPrimary').className = 'win primary-left';
-            $('winSecondary').className = 'win secondary-open';
-            $('tbMounted').classList.add('open');
+          // 2. Move to ctx menu item -> arrive -> highlight -> click
+          at(1750, () => { pt2 = moveCursorToEl($('ctxPlyfsItem')); });
+          at(2460, () => $('ctxPlyfsItem').classList.add('hover'));
+          at(2820, () => {
+            clickAtPx(pt2.x, pt2.y);
+            $('ctxMenu').classList.remove('show');
+            mList = renderDownloads(true);
             setMonitor('DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span> ｜ 挂载耗时 0.15 s');
-            setStory('文件夹弹开 → 指针移向 minetest.exe 准备双击启动');
+            setStory('目录原地出现 → 鼠标直接双击进入，视线零转移');
           });
-          at(3600, () => moveCursor(62, 31, true));
-          at(4320, () => { const first = sList.querySelector('.file-row'); if (first) first.click(); });
-          at(4680, () => {
-            clickAt(62, 31); at(140, () => clickAt(62, 31)); moveCursor(62, 31, false);
-            launchMinetestGame();
-            setStory('Minetest 正在从 ZIP 内部全屏启动（写入 0 B），传统解压仍在左下角煎熬', 'done');
+          // 3. Move to newly mounted folder in SAME window -> arrive -> highlight -> double-click enter
+          at(3350, () => {
+            const folderRow = mList.querySelectorAll('.file-row')[1];
+            pt3 = moveCursorToEl(folderRow, -110, 0);
           });
-          at(10300, () => {
+          at(4080, () => {
+            const folderRow = mList.querySelectorAll('.file-row')[1];
+            if (folderRow) folderRow.classList.add('selected');
+          });
+          at(4420, () => {
+            clickAtPx(pt3.x, pt3.y); at(130, () => clickAtPx(pt3.x, pt3.y));
+            inList = enterMountedInPlace();
+            setStory('已进入挂载目录 → 双击 minetest.exe 直接全屏启动');
+          });
+          // 4. Move to minetest.exe -> arrive -> highlight -> double-click launch!
+          at(4950, () => {
+            const exeRow = inList.querySelector('.file-row');
+            pt4 = moveCursorToEl(exeRow, -120, 0);
+          });
+          at(5680, () => {
+            const exeRow = inList.querySelector('.file-row');
+            if (exeRow) exeRow.click();
+          });
+          at(6050, () => {
+            clickAtPx(pt4.x, pt4.y); at(130, () => clickAtPx(pt4.x, pt4.y));
+            hideCursor();
+            launchMinetestHybrid(true);
+            setStory('全屏启动 Minetest（0 B 写入），马上自动缩回大窗方便对比与拖拽！', 'done');
+          });
+          // 5. After fullscreen -> window morph settles (~11.4s), run 1 guided Task View switch to Desktop 2
+          at(11800, () => {
             if (guidedIntroActive || continuousTour) {
               runSimulatedTaskViewSwitch(1, guidedIntroActive && !continuousTour);
             }
           });
         } else {
+          // Honest macOS / Linux: Terminal -> Cascade overlapping Finder/Files -> Launch Minetest
           resetWindows(true);
-          setStory(`${cfg.name}：一行命令挂载 42.8 GB Minetest 4K 整合包（macOS/Linux 原生 CLI）`);
+          setStory(`${cfg.name}：命令行一键挂载 → 错位层叠弹出文件窗口`);
           setMonitor('DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span> ｜ CLI 模式');
           $('pTab').innerHTML = `<span style="color:#38bdf8;font-family:var(--mono);font-weight:700;">&gt;_</span><span>${cfg.termTitle}</span>`;
           $('pBody').innerHTML = `<div class="term-inner" id="mtTerm"><div><span class="t-p">${cfg.prompt}</span><span id="mtTyped"></span><span class="t-cur"></span></div></div>`;
-          $('pFooter').innerHTML = `<span>${cfg.name} 原生 FUSE 挂载</span><span>0 B 临时解压</span>`;
+          $('pFooter').innerHTML = `<span>${cfg.name} 原生 FUSE 挂载</span><span>可按住标题栏拖拽窗口</span>`;
+
+          $('sTab').innerHTML = ICON_VFOLDER + `<span>Minetest_4K_Modpack (${cfg.mountTarget})</span>`;
+          $('sCrumb').innerHTML = `${cfg.mountTarget} &gt; <strong>Minetest_4K_Modpack</strong>`;
+          const sList = renderFileTable($('sBody'), insideFiles, null, (f) => {
+            if (f.name === exeName) launchMinetestHybrid(false);
+          });
+          $('sFooter').innerHTML = '<span style="color:var(--green);">● 0.14 s 挂载 · 写入 0 B</span><button class="win-action-btn ok" id="unixLaunchBtn" type="button">▶ 启动 Minetest</button>';
+          $('unixLaunchBtn').addEventListener('click', () => { stopAutomation(); launchMinetestHybrid(false); });
 
           const cmd = `plyfs mount ~/Downloads/Minetest_4K_Modpack_42GB.zip ${cfg.mountTarget}`;
           const step = Math.max(15, Math.floor(1400 / cmd.length));
           for (let i = 1; i <= cmd.length; i++) {
             at(300 + i * step, () => { const el = $('mtTyped'); if (el) el.textContent = cmd.slice(0, i); });
           }
+          let pt4;
           at(1950, () => {
             const d = document.createElement('div'); d.className = 't-ok';
             d.textContent = `[plyfs] Mounted 42.8 GB (48,900 files) -> ${cfg.mountTarget} in 0.14s (0 B written)`;
             $('mtTerm').appendChild(d);
-            $('winPrimary').className = 'win primary-left';
-            $('winSecondary').className = 'win secondary-open';
+            $('winSecondary').className = 'win anim-pop';
+            bringToFront($('winSecondary'));
             setMonitor('DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span> ｜ 挂载耗时 0.14 s');
-            setStory('挂载完成 → 双击直接全屏启动 Minetest');
+            setStory('文件窗口层叠弹在前方 → 双击启动 Minetest');
           });
-          at(2700, () => moveCursor(62, 31, true));
-          at(3420, () => { const first = sList.querySelector('.file-row'); if (first) first.click(); });
-          at(3780, () => {
-            clickAt(62, 31); at(140, () => clickAt(62, 31)); moveCursor(62, 31, false);
-            launchMinetestGame();
-            setStory('Minetest 正在从 ZIP 内部全屏启动（写入 0 B），传统解压仍在左下角煎熬', 'done');
+          at(2600, () => { pt4 = moveCursorToEl(sList.querySelector('.file-row'), -120, 0); });
+          at(3320, () => { const first = sList.querySelector('.file-row'); if (first) first.click(); });
+          at(3700, () => {
+            clickAtPx(pt4.x, pt4.y); at(130, () => clickAtPx(pt4.x, pt4.y)); hideCursor();
+            launchMinetestHybrid(true);
+            setStory('全屏启动 Minetest（0 B 写入），随后自动缩回可拖拽窗口！', 'done');
           });
-          at(9400, () => {
+          at(9500, () => {
             if (guidedIntroActive || continuousTour) {
               runSimulatedTaskViewSwitch(1, guidedIntroActive && !continuousTour);
             }
@@ -1457,7 +1509,7 @@
       }
 
       // ============================================================
-      // DESKTOP 2: Remote URL Mount (Guided intro settles calmly here!)
+      // DESKTOP 2: Remote URL Mount (Terminal -> Cascade Mounted Drive -> Calm Stop!)
       // ============================================================
       function playUrlMount(isGuidedStop) {
         const cfg = OS_CFG[curOS];
@@ -1467,7 +1519,7 @@
         setMonitor('NET 拉取 · <span class="tb-mon-blue">0 B</span> ｜ DISK 写入 <span class="tb-mon-ok">0 B</span>');
         $('pTab').innerHTML = `<span style="color:#38bdf8;font-family:var(--mono);font-weight:700;">&gt;_</span><span>${cfg.termTitle}</span>`;
         $('pBody').innerHTML = `<div class="term-inner" id="s2Term"><div><span class="t-p">${cfg.prompt}</span><span id="s2Typed"></span><span class="t-cur"></span></div></div>`;
-        $('pFooter').innerHTML = '<span>HTTP Range 稀疏流式</span><button class="win-action-btn" id="s2UrlDlgBtn" type="button">✨ 预览桌面右键弹窗</button>';
+        $('pFooter').innerHTML = '<span>HTTP Range 稀疏流式模式</span><span>点任意窗口可切换前景与拖拽</span>';
 
         const cmd = `plyfs mount https://cdn.example.org/minetest-4k-42gb.zip ${cfg.mountTarget} --http-cache sparse`;
         const remoteFiles = [
@@ -1486,48 +1538,35 @@
             t.appendChild(d); t.scrollTop = t.scrollHeight;
           }
         });
-        $('sFooter').innerHTML = '<span style="color:var(--accent);">仅拉取 0.4 MB / 42.8 GB</span><span style="color:var(--green);">落盘 0 B</span>';
+        $('sFooter').innerHTML = '<span style="color:var(--accent);">仅拉取 0.4 MB / 42.8 GB</span><span style="color:var(--green);">落盘 0 B · 可拖拽</span>';
 
-        $('s2UrlDlgBtn').addEventListener('click', () => { stopAutomation(); $('popUrlDialog').classList.add('show'); });
-        $('closeUrlDlgBtn').onclick = () => $('popUrlDialog').classList.remove('show');
-        $('cancelUrlDlgBtn').onclick = () => $('popUrlDialog').classList.remove('show');
-        $('confirmUrlDlgBtn').onclick = () => {
-          $('popUrlDialog').classList.remove('show');
-          $('winPrimary').className = 'win primary-left';
-          $('winSecondary').className = 'win secondary-open';
-          $('tbMounted').classList.add('open');
-          setMonitor('NET 拉取 · <span class="tb-mon-blue">0.4 MB / 42.8 GB</span> ｜ DISK <span class="tb-mon-ok">0 B</span>');
-          showToast(`⚡ 弹窗一键挂载预览：已将 URL 挂载至 ${cfg.mountTarget}`);
-        };
-
-        const step = Math.max(15, Math.floor(1500 / cmd.length));
+        const step = Math.max(15, Math.floor(1450 / cmd.length));
         for (let i = 1; i <= cmd.length; i++) {
-          at(280 + i * step, () => { const el = $('s2Typed'); if (el) el.textContent = cmd.slice(0, i); });
+          at(260 + i * step, () => { const el = $('s2Typed'); if (el) el.textContent = cmd.slice(0, i); });
         }
-        at(2000, () => {
+        at(1950, () => {
           setStory('仅拉取 0.4 MB 目录索引（跳过 42.8 GB 整包下载）');
           setMonitor('NET 拉取 · <span class="tb-mon-blue">0.4 MB / 42.8 GB</span> ｜ DISK <span class="tb-mon-ok">0 B</span>');
           const d = document.createElement('div'); d.className = 't-info';
           d.textContent = '[probe] HTTP Accept-Ranges: bytes (42.8 GB) -> 索引 0.4 MB (0.001%)';
           $('s2Term').appendChild(d);
         });
-        at(2850, () => {
+        at(2800, () => {
           const d = document.createElement('div'); d.className = 't-ok';
           d.textContent = `[mount] 已挂载至 ${cfg.mountTarget}（0.18 s · 0 B 临时盘写入）`;
           $('s2Term').appendChild(d);
-          $('winPrimary').className = 'win primary-left';
-          $('winSecondary').className = 'win secondary-open';
-          $('tbMounted').classList.add('open');
-          showToast(`🌐 42.8 GB 远程网址 -> 仅耗 0.4 MB 流量 -> ${cfg.mountTarget} 就绪`);
+          $('winSecondary').className = 'win anim-pop';
+          bringToFront($('winSecondary'));
+          showToast(`🌐 42.8 GB 远程网址 -> 仅耗 0.4 MB 流量 -> ${cfg.mountTarget} 层叠弹出`);
         });
-        at(3700, () => {
+        at(3600, () => {
           const r = sList.querySelectorAll('.file-row')[1];
           if (r) r.click();
           if (isGuidedStop) {
             guidedIntroActive = false;
-            setStory('开场引导结束（已安静停住）· 点任务栏「双叠方块」可随时切换全部 4 个桌面', 'done');
+            setStory('开场引导结束（已安静停住）· 可自由拖拽窗口，或点任务栏「双叠方块」切换 4 个桌面', 'done');
           } else {
-            setStory('演示就绪：可自由点击右侧远程文件，或点任务栏切换其他桌面', 'done');
+            setStory('演示就绪：可自由拖拽窗口、点击远程文件，或点任务栏切换桌面', 'done');
           }
         });
         if (continuousTour) {
@@ -1536,16 +1575,13 @@
       }
 
       // ============================================================
-      // DESKTOP 3: Multi-FS Penetration
+      // DESKTOP 3: Multi-FS Penetration (Single-Window In-Place Switch!)
       // ============================================================
       function playMultiFs() {
         const sep = OS_CFG[curOS].sep;
-        const isWin = curOS === 'win';
         resetWindows(false);
-        setStory('桌面 3：跨平台穿透虚拟机磁盘、Android 刷机包与 macOS DMG 镜像');
+        setStory('桌面 3：跨平台穿透 QCOW2 / Android super.img / macOS DMG');
         setMonitor('MOUNT 穿透 · 引擎 <span class="tb-mon-blue">28+ 纯 MIT</span> ｜ 解包 <span class="tb-mon-ok">0 B</span>');
-        $('pTab').innerHTML = ICON_FOLDER + '<span>镜像仓库</span>';
-        $('pCrumb').innerHTML = '镜像仓库（点击任意镜像实时切换）';
 
         const images = [
           {
@@ -1573,61 +1609,48 @@
           }
         ];
 
-        function openImageInRight(img) {
-          $('sTab').innerHTML = ICON_VFOLDER + '<span>' + img.tab + '</span>';
-          $('sCrumb').innerHTML = img.chain.replace(/->/g, '&gt;');
-          const sList = renderFileTable($('sBody'), img.files);
-          $('sFooter').innerHTML = '<span style="color:var(--green);">● ' + img.chain + '</span><span>0 B 解包</span>';
+        function showRepo() {
+          $('pTab').innerHTML = ICON_FOLDER + '<span>镜像仓库</span>';
+          $('pCrumb').innerHTML = '镜像仓库（点击任意镜像直接原位穿透）';
+          $('pBackBtn').disabled = true;
+          const list = renderFileTable($('pBody'), images.map(im => ({
+            icon: im.icon, name: im.name, tag: im.tag, tagCls: im.tagCls, size: im.size,
+            meta: '点击穿透挂载', preview: '点击立即穿透挂载内部文件系统：' + im.chain
+          })), (_, idx) => openImageInPlace(images[idx]));
+          $('pFooter').innerHTML = '<span>3 个跨平台镜像 · 点击任意项穿透</span><span>支持 28+ 文件系统</span>';
+          return list;
+        }
+
+        function openImageInPlace(img) {
+          $('pTab').innerHTML = ICON_VFOLDER + '<span>' + img.tab + '</span>';
+          $('pCrumb').innerHTML = img.chain.replace(/->/g, '&gt;');
+          $('pBackBtn').disabled = false;
+          $('pBackBtn').onclick = () => { stopAutomation(); showRepo(); };
+          const list = renderFileTable($('pBody'), img.files);
+          $('pFooter').innerHTML = '<span style="color:var(--green);">● ' + img.chain + '</span><button class="win-action-btn" id="backImgBtn" type="button">← 换其他镜像</button>';
+          $('backImgBtn').addEventListener('click', () => { stopAutomation(); showRepo(); });
           setMonitor('MOUNT 穿透 · <span class="tb-mon-blue">' + img.tag + '</span> ｜ 写入 <span class="tb-mon-ok">0 B</span>');
           showToast('🔓 级联穿透：' + img.chain);
-          const first = sList.querySelector('.file-row');
+          const first = list.querySelector('.file-row');
           if (first) first.click();
         }
 
-        const pList = renderFileTable($('pBody'), images.map(im => ({
-          icon: im.icon, name: im.name, tag: im.tag, tagCls: im.tagCls, size: im.size,
-          meta: '点击切换穿透挂载', preview: '点击任意镜像，右侧立即切换挂载其内部文件系统：' + im.chain
-        })), (_, idx) => {
-          $('winPrimary').className = 'win primary-left';
-          $('winSecondary').className = 'win secondary-open';
-          $('tbMounted').classList.add('open');
-          openImageInRight(images[idx]);
-          setStory('已切换穿透挂载：' + images[idx].name, 'done');
+        const pList = showRepo();
+        let pt;
+        at(500, () => { pt = moveCursorToEl(pList.querySelector('.file-row'), -120, 0); });
+        at(1250, () => pList.querySelector('.file-row').classList.add('selected'));
+        at(1600, () => {
+          clickAtPx(pt.x, pt.y); hideCursor();
+          openImageInPlace(images[0]);
+          setStory('已原位穿透 Ext4 · 点左上角 ← 可随时切换 Android EROFS / macOS APFS', 'done');
         });
-        $('pFooter').innerHTML = '<span>3 个跨平台镜像</span><span>支持 28+ 文件系统</span>';
-
-        if (isWin) {
-          at(400, () => moveCursor(44, 31, true));
-          at(1050, () => {
-            pList.querySelector('.file-row').classList.add('selected');
-            clickAt(44, 31);
-            const m = $('ctxMenu'); m.style.left = '45%'; m.style.top = '35%';
-            $('ctxPlyfsLabel').textContent = '⚡ 使用 PlyFS 穿透挂载分区';
-            m.classList.add('show');
-          });
-          at(1750, () => moveCursor(53, 44, true));
-          at(2460, () => $('ctxPlyfsItem').classList.add('hover'));
-          at(2820, () => {
-            clickAt(53, 44); $('ctxMenu').classList.remove('show'); moveCursor(53, 44, false);
-            $('winPrimary').className = 'win primary-left'; $('winSecondary').className = 'win secondary-open';
-            $('tbMounted').classList.add('open'); openImageInRight(images[0]);
-            setStory('已穿透 Ext4 · 点击左侧镜像可实时切换 Android EROFS / macOS APFS', 'done');
-          });
-        } else {
-          at(800, () => {
-            pList.querySelector('.file-row').classList.add('selected');
-            $('winPrimary').className = 'win primary-left'; $('winSecondary').className = 'win secondary-open';
-            openImageInRight(images[0]);
-            setStory('已穿透 Ext4 · 点击左侧镜像可实时切换 Android EROFS / macOS APFS', 'done');
-          });
-        }
         if (continuousTour) {
-          at(5400, () => { if (continuousTour) runSimulatedTaskViewSwitch(3, false); });
+          at(4800, () => { if (continuousTour) runSimulatedTaskViewSwitch(3, false); });
         }
       }
 
       // ============================================================
-      // DESKTOP 4: CowGit AI Sandbox Fork + Chaos + 1-Second Rollback
+      // DESKTOP 4: CowGit AI Sandbox (Main Repo -> Cascade Sandbox -> 1s Rollback)
       // ============================================================
       function playCowGit() {
         const sep = OS_CFG[curOS].sep;
@@ -1635,23 +1658,23 @@
         chaosBroken = false;
         setStory('桌面 4：主仓库含 1.8 GB node_modules，零拷贝给 AI Agent 开隔离沙盒');
         setMonitor('COW 沙盒 · 依赖复制 <span class="tb-mon-ok">0 B</span> ｜ 上层增量 0 B');
-        $('pTab').innerHTML = ICON_FOLDER + '<span>my-app (main 分支)</span>';
-        $('pCrumb').innerHTML = 'Projects &gt; <strong>my-app (只读受保护底座)</strong>';
+        $('pTab').innerHTML = ICON_FOLDER + '<span>my-app (main 受保护底座)</span>';
+        $('pCrumb').innerHTML = 'Projects &gt; <strong>my-app (main 分支)</strong>';
 
         renderFileTable($('pBody'), [
           { icon: ICON_FOLDER, name: `node_modules${sep} (48,200 文件)`, tag: '1.8 GB 共享', tagCls: 'tag-virt', size: '1.8 GB', meta: '零拷贝底座', preview: '传统 Git worktree 需重新 npm install；CowGit 零字节瞬时共享。' },
           { icon: ICON_FILE, name: `src${sep}engine.rs`, tag: '受保护', tagCls: 'tag-cow', size: '42 KB', meta: '永不被破坏', preview: 'pub fn core_mount() -> Result<()> { Ok(()) }' },
-          { icon: ICON_FILE, name: 'Cargo.toml', tag: '受保护', tagCls: 'tag-cow', size: '3 KB', meta: '永不被破坏', preview: '[package]\nname = "my-app"\nversion = "0.7.2"' }
+          { icon: ICON_FILE, name: 'Cargo.toml', tag: '受保护', tagCls: 'tag-cow', size: '3 KB', meta: '永不被破坏', preview: '[package]\nname = "my-app"' }
         ]);
         $('pFooter').innerHTML = '<span>主仓库只读受保护</span><span style="color:var(--green);">0 B 依赖拷贝</span>';
 
         function renderSandbox(broken) {
-          $('sTab').innerHTML = ICON_VFOLDER + '<span>agent-01 (CowGit 沙盒)</span>';
+          $('sTab').innerHTML = ICON_VFOLDER + '<span>agent-01 (CowGit 隔离沙盒)</span>';
           $('sCrumb').innerHTML = '.cowgit &gt; <strong>agent-01（PLYSLAB3 隔离层）</strong>';
           const sl = renderFileTable($('sBody'), [
             { icon: ICON_FOLDER, name: `node_modules${sep}`, tag: '0 B 零拷贝', tagCls: 'tag-cow', size: '1.8 GB', meta: '与 main 共享', preview: '零拷贝瞬时绑定，0 秒启动 AI 编程任务。' },
             { icon: ICON_FILE, name: `src${sep}engine.rs`, tag: broken ? 'AI 误删改崩!' : '干净', tagCls: broken ? 'tag-err' : 'tag-cow', size: broken ? '0 B' : '42 KB', meta: broken ? '仅在隔离层损坏' : '0.08s 已还原', preview: broken ? '// [ERROR] AI Agent 失控清空了核心源码！\n// 但主仓库 main 丝毫未损，改动全在 PLYSLAB3 上层。' : 'pub fn core_mount() -> Result<()> { Ok(()) }' },
-            { icon: ICON_FILE, name: 'Cargo.toml', tag: broken ? '依赖损坏!' : '干净', tagCls: broken ? 'tag-err' : 'tag-cow', size: '3 KB', meta: broken ? '可 1 秒回滚' : '完好如初', preview: broken ? '# AI 误改坏了依赖配置' : '[package]\nname = "my-app"\nversion = "0.7.2"' }
+            { icon: ICON_FILE, name: 'Cargo.toml', tag: broken ? '依赖损坏!' : '干净', tagCls: broken ? 'tag-err' : 'tag-cow', size: '3 KB', meta: broken ? '可 1 秒回滚' : '完好如初', preview: broken ? '# AI 误改坏了依赖配置' : '[package]\nname = "my-app"' }
           ]);
           const second = sl.querySelectorAll('.file-row')[1];
           if (second) second.click();
@@ -1678,11 +1701,11 @@
         }
 
         renderSandbox(false);
+        let pt;
         at(800, () => {
-          setStory('0.09 秒零拷贝分身出独立 AI 沙盒窗口（1.8 GB 依赖零复制）');
-          $('winPrimary').className = 'win primary-left';
-          $('winSecondary').className = 'win secondary-open';
-          $('tbMounted').classList.add('open');
+          setStory('0.09 秒零拷贝分身出独立 AI 沙盒窗口（层叠弹在前方）');
+          $('winSecondary').className = 'win anim-pop';
+          bringToFront($('winSecondary'));
           showToast('⚡ 零拷贝分身完成（0.09 s）· 1.8 GB node_modules 零复制');
         });
         at(2150, () => {
@@ -1691,11 +1714,11 @@
           setStory('糟糕！AI Agent 跑飞误删核心源码（主仓库完好无损）', 'err');
           showToast('⚠ AI 误删 src/engine.rs — 全部污染被锁死在 PLYSLAB3 上层');
         });
-        at(3200, () => moveCursor(87, 79, true));
-        at(3900, () => {
-          clickAt(87, 79); moveCursor(87, 79, false);
+        at(3050, () => { pt = moveCursorToEl($('s4ToggleBtn')); });
+        at(3820, () => {
+          clickAtPx(pt.x, pt.y); hideCursor();
           chaosBroken = false; renderSandbox(false);
-          setStory('0.08 秒瞬时回滚恢复！可点右下角反复体验', 'done');
+          setStory('0.08 秒瞬时回滚恢复！可拖拽窗口或点右下角反复体验', 'done');
           showToast('⚡ 0.08 秒瞬时回滚成功');
         });
         if (continuousTour) {
@@ -1703,51 +1726,34 @@
         }
       }
 
-      // Event Bindings
+      // Bindings
       function toggleTaskViewManual() {
         stopAutomation();
-        const isOpen = $('desktopStage').classList.contains('taskview-open');
-        setTaskView(!isOpen);
+        setTaskView(!$('heroDesktop').classList.contains('taskview-open'));
       }
-
-      [$('openTaskViewBtn'), $('tbTaskView'), $('winDeskBadge'), $('topDeskBadge'), $('macMissionBtn')].forEach(el => {
-        el.addEventListener('click', toggleTaskViewManual);
-      });
+      [$('tbTaskView'), $('winDeskBadge'), $('topDeskBadge')].forEach(el => el.addEventListener('click', toggleTaskViewManual));
       $('tvBackdrop').addEventListener('click', () => setTaskView(false));
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if ($('desktopStage').classList.contains('taskview-open')) setTaskView(false);
-          else if ($('popMinetest').classList.contains('show')) $('closeMtBtn').click();
+          if ($('heroDesktop').classList.contains('taskview-open')) setTaskView(false);
+          else if ($('popMinetest').classList.contains('fullscreen')) { $('popMinetest').classList.remove('fullscreen'); $('heroDesktop').classList.remove('game-fullscreen'); }
         }
       });
-
-      $('desktopArea').addEventListener('pointerdown', (e) => { if (e.isTrusted) stopAutomation(); });
 
       $('tourBtn').addEventListener('click', () => {
         guidedIntroActive = false;
         continuousTour = !continuousTour;
         updateTourBtn();
-        if (continuousTour) {
-          runSimulatedTaskViewSwitch((curIdx + 1) % DESKTOPS.length, false);
-        }
+        if (continuousTour) runSimulatedTaskViewSwitch((curIdx + 1) % DESKTOPS.length, false);
       });
-
       $('replayBtn').addEventListener('click', () => {
-        continuousTour = false;
-        updateTourBtn();
+        continuousTour = false; updateTourBtn();
         guidedIntroActive = true;
-        clearTimers();
-        curIdx = 0;
-        updateDeskUI();
-        DESKTOPS[0].run();
+        clearTimers(); curIdx = 0; updateDeskUI(); DESKTOPS[0].run();
       });
-
       document.querySelectorAll('.os-pill').forEach(btn => {
         btn.addEventListener('click', () => {
-          stopAutomation();
-          applyOS(btn.dataset.os);
-          clearTimers();
-          DESKTOPS[curIdx].run();
+          stopAutomation(); applyOS(btn.dataset.os); clearTimers(); DESKTOPS[curIdx].run();
         });
       });
 
@@ -1775,6 +1781,7 @@
         fills.forEach(f => { f.style.width = f.dataset.width; });
       }
 
+      initDragging();
       renderTaskViewCards();
       applyOS(curOS);
       updateTourBtn();
