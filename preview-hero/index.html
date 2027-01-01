@@ -331,8 +331,45 @@
     }
     .file-row:hover { background: rgba(255, 255, 255, 0.06); }
     .file-row.selected { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.45); }
-    .file-row.newly-mounted { animation: rowSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); background: rgba(52, 211, 153, 0.13); border-color: rgba(52, 211, 153, 0.42); }
-    @keyframes rowSlideIn { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .file-row.newly-mounted {
+      position: relative; overflow: hidden;
+      background: rgba(52, 211, 153, 0.18);
+      border-color: rgba(52, 211, 153, 0.72);
+      animation: rowMountReveal 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+                 mountSpotlight 1.35s ease-in-out 0.15s 2;
+    }
+    .file-row.newly-mounted::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(105deg, transparent 15%, rgba(110, 231, 183, 0.38) 48%, rgba(56, 189, 248, 0.25) 56%, transparent 82%);
+      transform: translateX(-120%);
+      animation: mountShimmer 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+    }
+    @keyframes rowMountReveal {
+      0%   { opacity: 0; transform: translateY(-10px) scale(0.96); max-height: 0; padding-top: 0; padding-bottom: 0; }
+      65%  { opacity: 1; transform: translateY(1px) scale(1.012); max-height: 54px; padding-top: 8px; padding-bottom: 8px; }
+      100% { opacity: 1; transform: translateY(0) scale(1); max-height: 54px; padding-top: 8px; padding-bottom: 8px; }
+    }
+    @keyframes mountSpotlight {
+      0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.45), 0 0 0 rgba(52, 211, 153, 0); }
+      50%      { box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.92), 0 0 24px rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.26); }
+    }
+    @keyframes mountShimmer {
+      0%   { transform: translateX(-120%); }
+      100% { transform: translateX(130%); }
+    }
+    .new-mount-badge {
+      display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; flex-shrink: 0;
+      font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: 0.02em;
+      color: #052e16; background: linear-gradient(90deg, #6ee7b7, #38bdf8);
+      padding: 1px 7px; border-radius: 999px;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.55);
+      animation: badgePop 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+    }
+    @keyframes badgePop {
+      0% { opacity: 0; transform: scale(0.6); }
+      75% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
     .f-name { display: flex; align-items: center; gap: 9px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
     .f-tag { font-family: var(--mono); font-size: 10.4px; padding: 2px 7px; border-radius: 4px; width: fit-content; }
     .tag-zip { background: rgba(251, 191, 36, 0.14); color: #fcd34d; }
@@ -1168,7 +1205,7 @@
           const row = document.createElement('div');
           row.className = 'file-row' + (f.fresh ? ' newly-mounted' : '');
           row.innerHTML = `
-            <span class="f-name">${f.icon}<span>${f.name}</span></span>
+            <span class="f-name">${f.icon}<span>${f.name}</span>${f.badge ? `<span class="new-mount-badge">${f.badge}</span>` : ''}</span>
             <span class="f-tag ${f.tagCls}">${f.tag}</span>
             <span class="f-size">${f.size}</span>
           `;
@@ -1375,13 +1412,21 @@
             const rows = withMounted
               ? [
                   baseFiles[0],
-                  { icon: ICON_VFOLDER, name: 'Minetest_4K_Modpack', tag: '已挂载目录', tagCls: 'tag-cow', size: '0 B 占用', fresh: true, meta: '双击进入', preview: '已直接挂载在原压缩包旁边，双击原地进入目录！' },
+                  { icon: ICON_VFOLDER, name: 'Minetest_4K_Modpack', badge: '✨ 秒挂就绪', tag: '已挂载目录', tagCls: 'tag-cow', size: '0 B 占用', fresh: true, meta: '耗时 0.15 s · 0 B 写入', preview: '已直接挂载在 Minetest_4K_Modpack_42GB.zip 下方，无需解压等待，即将双击进入！' },
                   baseFiles[1]
                 ]
               : baseFiles;
             const list = renderFileTable($('pBody'), rows, null, (f) => {
               if (f.name === 'Minetest_4K_Modpack') enterMountedInPlace();
             });
+            if (withMounted) {
+              const pvName = $('pBody').querySelector('.pv-name');
+              const pvMeta = $('pBody').querySelector('.pv-meta');
+              const pvPre = $('pBody').querySelector('.preview-pre');
+              if (pvName) pvName.textContent = '✨ 新出现目录：Minetest_4K_Modpack';
+              if (pvMeta) pvMeta.textContent = '耗时 0.15 s · 0 B 写入';
+              if (pvPre) pvPre.textContent = '已原位挂载在 42.8 GB 压缩包旁边，直接像普通文件夹一样双击打开！';
+            }
             $('pFooter').innerHTML = withMounted
               ? '<span style="color:var(--green);">● 已在原目录旁挂载 · 耗时 0.15 s · 写入 0 B</span><span>可按住标题栏拖拽此窗口</span>'
               : `<span>2 个项目 · ${cfg.dlPath}</span><span>可按住标题栏拖拽此窗口</span>`;
@@ -1424,39 +1469,40 @@
             $('ctxMenu').classList.remove('show');
             mList = renderDownloads(true);
             setMonitor('DISK 写入 · PlyFS <span class="tb-mon-ok">0 B</span> ｜ 挂载耗时 0.15 s');
-            setStory('目录原地出现 → 鼠标直接双击进入，视线零转移');
+            setStory('✨ Minetest_4K_Modpack 文件夹已原地出现（0.15 s · 0 B 写入）', 'done');
           });
-          // 3. Move to newly mounted folder in SAME window -> arrive -> highlight -> double-click enter
-          at(3350, () => {
+          // 3. Pause ~1.45s so the user clearly notices the glowing newly mounted folder, THEN glide & enter
+          at(4280, () => {
+            setStory('光标移向新挂载文件夹 → 双击原位进入目录');
             const folderRow = mList.querySelectorAll('.file-row')[1];
             pt3 = moveCursorToEl(folderRow, -110, 0);
           });
-          at(4080, () => {
+          at(5020, () => {
             const folderRow = mList.querySelectorAll('.file-row')[1];
             if (folderRow) folderRow.classList.add('selected');
           });
-          at(4420, () => {
+          at(5450, () => {
             clickAtPx(pt3.x, pt3.y); at(130, () => clickAtPx(pt3.x, pt3.y));
             inList = enterMountedInPlace();
             setStory('已进入挂载目录 → 双击 minetest.exe 直接全屏启动');
           });
           // 4. Move to minetest.exe -> arrive -> highlight -> double-click launch!
-          at(4950, () => {
+          at(6050, () => {
             const exeRow = inList.querySelector('.file-row');
             pt4 = moveCursorToEl(exeRow, -120, 0);
           });
-          at(5680, () => {
+          at(6780, () => {
             const exeRow = inList.querySelector('.file-row');
             if (exeRow) exeRow.click();
           });
-          at(6050, () => {
+          at(7150, () => {
             clickAtPx(pt4.x, pt4.y); at(130, () => clickAtPx(pt4.x, pt4.y));
             hideCursor();
             launchMinetestHybrid(true);
             setStory('全屏启动 Minetest（0 B 写入），马上自动缩回大窗方便对比与拖拽！', 'done');
           });
-          // 5. After fullscreen -> window morph settles (~11.4s), run 1 guided Task View switch to Desktop 2
-          at(11800, () => {
+          // 5. After fullscreen -> window morph settles (~12.9s), run 1 guided Task View switch to Desktop 2
+          at(12900, () => {
             if (guidedIntroActive || continuousTour) {
               runSimulatedTaskViewSwitch(1, guidedIntroActive && !continuousTour);
             }
